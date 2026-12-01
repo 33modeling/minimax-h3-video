@@ -26,7 +26,12 @@ def settings(clip, variant, body):
         raise H3Error('적어도 한 프레임 이상의 구간을 선택하세요.')
     preview = body.get('preview') is True
     points = {k: number(body.get(k), 0, 1, '대상 중심') for k in ('x', 'y', 'lastX', 'lastY')}
-    return dict(clip=clip['id'], source=variant['id'], prompt=prompt, start=start, end=end,
+    midpoint = body.get('midpoint')
+    if midpoint is not None:
+        if not isinstance(midpoint, dict):
+            raise H3Error('중간 키프레임 좌표를 확인하세요.')
+        midpoint = {axis: number(midpoint.get(axis), 0, 1, '중간 위치') for axis in ('x', 'y')}
+    return dict(midpoint=midpoint, clip=clip['id'], source=variant['id'], prompt=prompt, start=start, end=end,
                 preview=preview, fraction=number(body.get('fraction'), .05, 1, '영역 폭'), **points)
 
 
@@ -59,7 +64,14 @@ def geometry(info, options):
     def position(axis, size, region):
         def pos(key): return min(size - region, max(0, round(options[key] * size - region / 2)))
         origin = pos(axis)
-        offset = pos('last'+axis.upper()) - origin
+        finish = pos('last'+axis.upper())
+        middle = options.get('midpoint')
+        if middle is not None:
+            center = min(size - region, max(0, round(middle[axis] * size - region / 2)))
+            duration = options['end'] - options['start']
+            return (f'{origin}+({center-origin})*clip(t/{duration/2:.12f},0,1)'
+                    f'+({finish-center})*(2*clip(t/{duration:.12f},0.5,1)-1)')
+        offset = finish - origin
         return f'{origin}+({offset})*clip(t/{options["end"]-options["start"]:.12f},0,1)'
     return cw, ch, ew, eh, position('x', w, cw), position('y', h, ch)
 

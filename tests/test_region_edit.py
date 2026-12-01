@@ -28,7 +28,7 @@ class RegionEditTest(unittest.TestCase):
             project = studio.upload(pid, {'clip':'shot','kind':'video'}, src.name, src.read_bytes())
             original = project['clips'][0]['variants'][0]
             body = dict(clip='shot',source=original['id'],start=.5,end=3.5,prompt='make the object red',
-                        fraction=.75,x=.375,y=.5,lastX=.625,lastY=.5,preview=False)
+                        fraction=.75,x=.375,y=.5,lastX=.625,lastY=.5,midpoint=dict(x=.5,y=.52),preview=False)
             def wait():
                 end = time.monotonic()+20
                 while time.monotonic()<end:

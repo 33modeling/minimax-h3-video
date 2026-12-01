@@ -3,8 +3,8 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
   dialog.className = 'vw-review-dialog';
   dialog.setAttribute('aria-label', '구간·대상 교정');
   dialog.innerHTML = `<form><h2>구간·대상 교정</h2>
-    <label>대상 위치 <select name="anchor"><option value="first">시작점</option><option value="last">끝점</option></select></label>
-    <p>화면에서 대상을 클릭하세요. 움직이는 대상은 끝점도 지정하면 두 위치 사이를 직선으로 따라갑니다.</p>
+    <label>대상 위치 <select name="anchor"><option value="first">시작점</option><option value="middle">중간점</option><option value="last">끝점</option></select></label>
+    <p>화면에서 대상을 클릭하세요. 움직이는 대상은 끝점도 지정하면 중간점까지 지정하면 두 구간으로 나눠 따라갑니다.</p>
     <div style="position:relative;max-width:640px"><video muted playsinline preload="auto" style="display:block;width:100%"></video>
     <span aria-hidden="true" style="position:absolute;border:2px solid #ffc642;box-sizing:border-box;pointer-events:none"></span></div>
     <div class="vw-form">
@@ -19,13 +19,15 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
     <button value="final" type="submit">구간 교정 후보 생성</button><button type="button" data-close>닫기</button></div></form>`;
   const form = dialog.querySelector('form'), f = form.elements;
   const video = form.querySelector('video'), marker = form.querySelector('span');
-  const points = {first:{x:.5,y:.5}, last:{x:.5,y:.5}};
+  const points = {first:{x:.5,y:.5}, middle:{x:.5,y:.5}, last:{x:.5,y:.5}};
+  let middleChosen = false;
   let endChosen = false, sending = false;
   video.src = url;
   f.end.value = Math.min(variant.duration, 4);
   f.end.max = f.start.max = variant.duration;
   function seek() {
     if (video.readyState) video.currentTime = f.anchor.value === 'first' ? Number(f.start.value) :
+      f.anchor.value === 'middle' ? (Number(f.start.value)+Number(f.end.value))/2 :
       Math.max(Number(f.start.value), Number(f.end.value) - 1 / variant.fps);
   }
   function draw() {
@@ -46,6 +48,7 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
     const spot = f.anchor.value;
     points[spot] = {x, y};
     if (spot==='last') endChosen=true;
+    else if (spot==='middle') middleChosen=true;
     else if (!endChosen) points.last={x,y};
     draw();
   }
@@ -68,7 +71,7 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
     for(const button of form.querySelectorAll('button'))button.disabled=true;
     try {
       await submit({clip:clip.id,source:variant.id,start,end,prompt,preview:event.submitter?.value==='preview',
-        x:points.first.x,y:points.first.y,lastX:points.last.x,lastY:points.last.y,fraction:Number(f.width.value)/100});
+        x:points.first.x,y:points.first.y,midpoint:middleChosen?points.middle:null,lastX:points.last.x,lastY:points.last.y,fraction:Number(f.width.value)/100});
       dialog.close();
     } catch(error) {status.textContent=error.message;}
     finally {sending=false;for(const button of form.querySelectorAll('button'))button.disabled=false;}
