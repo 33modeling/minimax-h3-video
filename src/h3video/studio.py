@@ -167,7 +167,7 @@ class VideoStudio:
         present = os.path.exists
         return dict(ffmpeg=bool(shutil.which('ffmpeg')), transcription=present(home / 'whisper-small/model.bin'),
                     aiUpscale=present(upscale / 'realesrgan-ncnn-vulkan'),
-                    referenceAnalysis=bool(downloader()), referenceOCR=bool(shutil.which('tesseract')),
+                    regionEdit=True, referenceAnalysis=bool(downloader()), referenceOCR=bool(shutil.which('tesseract')),
                     referenceVisionConfigured=bool(os.environ.get('H3_REFERENCE_VISION_BASE_URL') and os.environ.get('H3_REFERENCE_VISION_MODEL')),
                     qwenImage=dict(endpoint=os.environ.get('QWEN_IMAGE_BASE_URL', 'http://127.0.0.1:8091'),
                                    model=os.environ.get('QWEN_IMAGE_MODEL', 'Qwen/Qwen-Image-2.1')),
@@ -176,6 +176,9 @@ class VideoStudio:
 
     def view(self, project):
         result = copy.deepcopy(project)
+        from .region_edit import profile_key
+        result['regionTimings'] = [row for key,row in project.get('regionTimings', {}).items()
+                                   if key == profile_key(row['width'], row['height'])]
         def url(relative):
             return self.app.file_url(str(self.directory(project['id']) / relative)) if relative else None
         for clip in result['clips']:
@@ -342,6 +345,25 @@ class VideoStudio:
             if self.busy(p):
                 raise H3Error('현재 작업을 중지한 뒤 파일을 바꿔 주세요.')
             kind = body.get('kind', 'video')
+            if kind == 'frame-patch':
+                clip = self.find(p, body.get('clip'))
+                parent = self.variant(clip)
+                if clip['locked'] or not parent or body.get('variant') != parent['id']:
+                    raise H3Error('원래 영상 버전을 선택하고 장면 확정을 해제하세요.')
+                at = number(body.get('timecode'), 0, parent['duration'], '프레임 시각')
+                if not filename.lower().endswith('.png'):
+                    raise H3Error('수정한 프레임은 PNG로 보내세요.')
+                image = self.store_media(p, filename, data, 'image')
+                try:
+                    size = probe(self.file(project_id, image))
+                    expected = (parent['width'], parent['height'])
+                    if (size['width'], size['height']) not in (expected, expected[::-1]):
+                        raise H3Error('수정한 그림의 크기가 원본 프레임과 다릅니다.')
+                    return self.start(project_id, 'frame-patch', dict(clip=clip['id'],
+                                      variant=parent['id'], timecode=at, image=image))
+                except Exception:
+                    self.file(project_id, image).unlink(missing_ok=True)
+                    raise
             if kind not in ('image', 'video', 'audio'):
                 raise H3Error('미디어 종류를 확인하세요.')
             relative = self.store_media(p, filename, data, kind)
@@ -534,9 +556,13 @@ class VideoStudio:
                     return self.view(p)
             else:
                 task = None
-            if operation not in ('preview', 'render', 'transcribe', 'inspect', 'upscale'):
+            if operation not in ('frame-patch', 'region-edit', 'preview', 'render', 'transcribe', 'inspect', 'upscale'):
                 raise H3Error('지원하지 않는 편집 작업입니다.')
             options = options or {}
+            if operation == 'region-edit':
+                from .region_edit import settings
+                c = self.find(p, options.get('clip'))
+                options = settings(c, self.variant(c), options)
             if operation == 'upscale':
                 options['scale'] = int(number(options.get('scale', 2), 2, 4, '업스케일 배율'))
                 if options['scale'] not in (2, 4) or options.get('model', 'illustration') not in ('illustration', 'photo', 'anime'):
@@ -962,7 +988,13 @@ class VideoStudio:
             task['progressInfo'] = {}
             snapshot = task['snapshot']
             operation = task['operation']
-            if operation == 'upscale':
+            if operation == 'frame-patch':
+                from .frame_patch import run
+                run(self, p, snapshot, work)
+            elif operation == 'region-edit':
+                from .region_edit import run
+                run(self, p, snapshot, work)
+            elif operation == 'upscale':
                 self.upscale(p, snapshot, work)
             elif operation == 'inspect':
                 self.inspect(p, snapshot, work)

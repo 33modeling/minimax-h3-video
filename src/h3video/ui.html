@@ -649,6 +649,17 @@ function numbered(z) {   // 참고 자료: 종류마다 넣은 순서대로 1번
   const n = {image: 0, video: 0, audio: 0};
   return files[z].map(it => ({...it, no: ++n[it.kind]}));
 }
+const refRoles={image:['인물 외형','배경','색감·스타일','소품'],video:['동작','카메라 움직임','구도'],audio:['목소리','음악·리듬']};
+function roleOf(item){return item.role||refRoles[item.kind][0];}
+function refInstructions(){
+  return numbered('ref').map(it=>it.no+'번 '+KO[it.kind]+'에서 '+roleOf(it)+'을 참고하세요.').join(' ');
+}
+document.addEventListener('change',event=>{
+  if(event.target.matches('[data-ref-role]')){
+    const item=files.ref[Number(event.target.dataset.refRole)];
+    if(item && refRoles[item.kind].includes(event.target.value))item.role=event.target.value;
+  }
+});
 function renderZone(z) {
   const el = $(`.drop[data-zone="${z}"]`), conf = ZONES[z], list = files[z];
   updateRemoveButtons();
@@ -665,7 +676,7 @@ function renderZone(z) {
   const inp = $('input[type=file]', el);
   inp.addEventListener('change', () => { addFiles(z, [...inp.files]); inp.value = ''; });
   if (z === 'ref') {
-    $('#tiles-ref').innerHTML = numbered('ref').map((it, i) => tile(z, it, i, `${KO[it.kind]} ${it.no}`)).join('');
+    $('#tiles-ref').innerHTML = numbered('ref').map((it, i) => '<div>'+tile(z,it,i,KO[it.kind]+' '+it.no)+'<label>'+esc(it.file.name)+' 역할<select data-ref-role="'+i+'">'+refRoles[it.kind].map(role=>'<option'+(roleOf(it)===role?' selected':'')+'>'+role+'</option>').join('')+'</select></label></div>').join('');
     const c = {image: 0, video: 0, audio: 0}; list.forEach(it => c[it.kind]++);
     const total = list.length;
     $('#counts-ref').innerHTML = ['image', 'video', 'audio'].map(k => `<span class="count ${c[k] > LIMITS[k] ? 'over' : c[k] === LIMITS[k] ? 'full' : ''}">${KO[k]} ${c[k]}/${LIMITS[k]}</span>`).join('')
@@ -1082,6 +1093,13 @@ function problems() {
   if (seed && !/^\d+$/.test(seed)) return ['시드는 숫자만 적어요. 비우면 매번 다르게 만들어요.', '#seed'];
   if (mode === 'fl' && !files.first.length && !files.last.length) return '그림을 한 장 이상 넣어 주세요. 그림 없이 만들려면 "글로 만들기"를 고르세요.';
   if (mode === 'ref') {
+    if(spec?.tasks && !Object.hasOwn(spec.tasks,'ref2va'))return '연결된 모델은 참조 자료를 지원하지 않습니다.';
+    const secondsRange=spec?.ref_limits?.clip_seconds || [2,15];
+    const timed=files.ref.filter(it=>it.kind!=='image' && Number.isFinite(it.dur));
+    const invalid=timed.find(it=>it.dur<secondsRange[0] || it.dur>secondsRange[1]);
+    if(invalid)return invalid.file.name+' 길이는 '+secondsRange.join('~')+'초여야 합니다.';
+    const totalLimit=spec?.ref_limits?.clip_total_seconds;
+    if(totalLimit && timed.reduce((sum,it)=>sum+it.dur,0)>totalLimit)return '참조 영상·소리의 총 길이는 '+totalLimit+'초까지입니다.';
     const c = {image: 0, video: 0, audio: 0}; files.ref.forEach(it => c[it.kind]++);
     if (!c.image && !c.video) return '사진이나 영상을 하나 이상 넣어 주세요.';
     for (const k of ['image', 'video', 'audio']) if (c[k] > LIMITS[k]) return `${KO[k]}은 ${LIMITS[k]}개까지예요.`;
@@ -1123,6 +1141,7 @@ $('#f').addEventListener('submit', async e => {
         }
         if (!$('#title').value.trim()) fd.set('title', (aiWritten && aiWritten.to === text ? aiWritten.from : text).replace(/\s+/g, ' ').slice(0, 60));
       }
+      if(mode==='ref' && files.ref.length)sendPrompt+='\n'+refInstructions();
       fd.set('prompt', sendPrompt); fd.set('seconds', $('#seconds').value); fd.set('aspect_ratio', $('#aspect').value);
       fd.set('seed', $('#seed').value.trim() || 'random'); fd.set('size', $('#size').value);
       if ($('#title').value.trim()) fd.set('title', $('#title').value.trim());
@@ -1232,6 +1251,8 @@ async function loadSpec() {
   spec = s;
   fillSelects(spec.aspect_ratios, spec.sizes || [768, 704, 640, 576, 512], spec.short_edge);
   const L = spec.ref_limits;
+  for (const key of ['image','video','audio','total']) if(Number.isInteger(L[key]) && L[key]>=0)LIMITS[key]=L[key];
+  renderZone('ref');
   const tasks = Object.entries(spec.tasks).map(([k, v]) => `<li><b>${{t2va: '글로 만들기', fl2va: '그림으로 시작', ref2va: '참고 자료로'}[k] || k}</b> (${k}) — ${esc(v)}</li>`).join('');
   const rows = [
     ['모델', esc(spec.model || '')],
@@ -1668,4 +1689,5 @@ Promise.all([import('./studio/editor.js?v=performance-20261103'),import('./studi
 }).catch(error=>toast('영상 편집실을 불러오지 못했습니다: '+error.message));
 multiRefresh();
 if(window.opener)window.opener.postMessage({type:'video-maker-ready'},'*');
-</script></body></html>
+</script><script defer src="./studio/comparison-export.js"></script>
+</body></html>

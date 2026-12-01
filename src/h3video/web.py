@@ -796,7 +796,7 @@ def make_handler(app: App, cors_origins: list[str] | None = None):
                         raise H3Error('요청은 JSON 객체로 보내세요.')
                     if not name:
                         return self._json(app.studio.create(body), 201)
-                    return self._json(app.studio.dispatch(name, action, body), 202 if action in ('preview','render','transcribe','inspect','upscale','candidates','resume') else 200)
+                    return self._json(app.studio.dispatch(name, action, body), 202 if action in ('region-edit','preview','render','transcribe','inspect','upscale','candidates','resume') else 200)
                 except KeyError:
                     return self._json({'error': '프로젝트·파일·필수 입력을 찾지 못했습니다.'}, 404)
                 except (H3Error, ValueError, TypeError) as error:
