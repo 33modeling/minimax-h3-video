@@ -79,6 +79,22 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
       card.append(title, player);
       return card;
     }));
+    const players = [...get('[data-candidates]').querySelectorAll('video')];
+    if (players.length < 2) return;
+    const leader = players[0];
+    for (const follower of players.slice(1)) {
+      follower.controls = false;
+      follower.muted = true;
+      const align = () => {
+        if (Number.isFinite(follower.duration)) follower.currentTime = Math.min(leader.currentTime, follower.duration);
+      };
+      leader.addEventListener('seeked', align);
+      leader.addEventListener('play', () => { align(); follower.play().catch(() => {}); });
+      leader.addEventListener('pause', () => follower.pause());
+      leader.addEventListener('timeupdate', () => {
+        if (Math.abs(follower.currentTime - leader.currentTime) > .2) align();
+      });
+    }
   }
   const save = () => {
 

@@ -10,6 +10,7 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
     <div class="vw-form">
       <label>시작(초)<input name="start" type="number" min="0" step="any" value="0" required></label>
       <label>끝(초)<input name="end" type="number" min="0" step="any" required></label>
+      <label>중간점 시각(초) <input name="middleTime" type="number" min="0" step="any" placeholder="비우면 중앙"></label>
       <label>대상 중심 X (%)<input name="x" type="number" min="0" max="100" value="50" step="any" required></label>
       <label>대상 중심 Y (%)<input name="y" type="number" min="0" max="100" value="50" step="any" required></label>
       <label>영역 크기 (%)<input name="width" type="range" min="5" max="100" value="35"></label>
@@ -27,7 +28,7 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
   f.end.max = f.start.max = variant.duration;
   function seek() {
     if (video.readyState) video.currentTime = f.anchor.value === 'first' ? Number(f.start.value) :
-      f.anchor.value === 'middle' ? (Number(f.start.value)+Number(f.end.value))/2 :
+      f.anchor.value === 'middle' ? (f.middleTime.valueAsNumber || (Number(f.start.value)+Number(f.end.value))/2) :
       Math.max(Number(f.start.value), Number(f.end.value) - 1 / variant.fps);
   }
   function draw() {
@@ -60,7 +61,7 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
   };
   f.x.oninput = f.y.oninput = ()=>move(+f.x.value/100,+f.y.value/100);
   f.anchor.onchange=()=>{const pos=points[f.anchor.value];f.x.value=100*pos.x;f.y.value=100*pos.y;seek();draw();};
-  f.start.oninput=f.end.oninput=()=>{seek();draw();};f.width.oninput=draw;
+  f.middleTime.oninput=f.start.oninput=f.end.oninput=()=>{seek();draw();};f.width.oninput=draw;
   form.onsubmit=async event=>{
     event.preventDefault();
     if(sending)return;
@@ -71,7 +72,7 @@ export function openRegionEditor({clip, variant, url, timings, submit}) {
     for(const button of form.querySelectorAll('button'))button.disabled=true;
     try {
       await submit({clip:clip.id,source:variant.id,start,end,prompt,preview:event.submitter?.value==='preview',
-        x:points.first.x,y:points.first.y,midpoint:middleChosen?points.middle:null,lastX:points.last.x,lastY:points.last.y,fraction:Number(f.width.value)/100});
+        x:points.first.x,y:points.first.y,midpoint:middleChosen?{...points.middle,...(f.middleTime.value ? {time:f.middleTime.valueAsNumber} : {})}:null,lastX:points.last.x,lastY:points.last.y,fraction:Number(f.width.value)/100});
       dialog.close();
     } catch(error) {status.textContent=error.message;}
     finally {sending=false;for(const button of form.querySelectorAll('button'))button.disabled=false;}

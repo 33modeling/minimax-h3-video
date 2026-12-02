@@ -33,7 +33,10 @@ def settings(clip, variant, body):
     if midpoint is not None:
         if not isinstance(midpoint, dict):
             raise H3Error('중간 키프레임 좌표를 확인하세요.')
-        midpoint = {axis: number(midpoint.get(axis), 0, 1, '중간 위치') for axis in ('x', 'y')}
+        at = number(midpoint.get('time', (start + end) / 2), start, end, '중간 시각')
+        if not start < at < end:
+            raise H3Error('중간 시각은 시작과 끝 사이여야 합니다.')
+        midpoint = {axis: number(midpoint.get(axis), 0, 1, '중간 위치') for axis in ('x', 'y')} | {'time': at}
     return dict(provider=provider, midpoint=midpoint, clip=clip['id'], source=variant['id'], prompt=prompt, start=start, end=end,
                 preview=preview, fraction=number(body.get('fraction'), .05, 1, '영역 폭'), **points)
 
@@ -75,8 +78,9 @@ def geometry(info, options):
         if middle is not None:
             center = min(size - region, max(0, round(middle[axis] * size - region / 2)))
             duration = options['end'] - options['start']
-            return (f'{origin}+({center-origin})*clip(t/{duration/2:.12f},0,1)'
-                    f'+({finish-center})*(2*clip(t/{duration:.12f},0.5,1)-1)')
+            split = middle.get('time', options['start'] + duration/2) - options['start']
+            return (f'{origin}+({center-origin})*clip(t/{split:.12f},0,1)'
+                    f'+({finish-center})*clip(t/{duration-split:.12f}-{split/(duration-split):.12f},0,1)')
         offset = finish - origin
         return f'{origin}+({offset})*clip(t/{options["end"]-options["start"]:.12f},0,1)'
     return cw, ch, ew, eh, position('x', w, cw), position('y', h, ch)
