@@ -27,7 +27,9 @@ for await(const line of readline.createInterface({input:process.stdin,crlfDelay:
   const memoryFile=path.join(path.dirname(options.output),'.qwen-memory-'+crypto.createHash('sha256').update(key).digest('hex').slice(0,12)+'.json');
   let safe;try{const saved=JSON.parse(await fs.readFile(memoryFile,'utf8'));if(saved.key===key&&Date.now()-saved.at<10*60*1000&&saved.edge>=256&&saved.edge<=4096&&saved.referenceMaxEdge>=128&&saved.referenceMaxEdge<=1024)safe=saved;}catch{}
   const dimensions=safe?memoryDimensions(metadata.width,metadata.height,safe.edge):{width:metadata.width,height:metadata.height};
-  const result=await model.edit({prompt:options.prompt,...dimensions,seed:options.seed??0,memorySaving:Boolean(safe),referenceMaxEdge:safe?.referenceMaxEdge,references:[{data:original,name:'frame.png',type:'image/png'}]});
+  const references=[{data:original,name:'frame.png',type:'image/png'}];
+  if(options.appearance) references.push({data:await fs.readFile(options.appearance),name:'appearance.png',type:'image/png'});
+  const result=await model.edit({prompt:options.prompt,...dimensions,seed:options.seed??0,memorySaving:Boolean(safe),referenceMaxEdge:safe?.referenceMaxEdge,references});
   if(result.memoryRecovery||safe){const limit={key,at:Date.now(),edge:Math.max(result.width,result.height),referenceMaxEdge:result.memoryRecovery?.referenceMaxEdge||safe.referenceMaxEdge};await fs.writeFile(memoryFile+'.tmp',JSON.stringify(limit),{mode:0o600});await fs.rename(memoryFile+'.tmp',memoryFile);}
   const output=path.resolve(options.output),temporary=output+'.working.png';
   try{await sharp(result.data).resize(metadata.width,metadata.height,{fit:'fill'}).removeAlpha().png().toFile(temporary);await fs.rename(temporary,output);}catch(error){await fs.rm(temporary,{force:true});throw error;}

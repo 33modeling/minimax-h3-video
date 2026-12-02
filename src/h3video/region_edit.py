@@ -41,6 +41,8 @@ def worker_for(studio, p, work):
     if (shared / 'src/providers/qwen-image.mjs').is_file() and shutil.which('node'):
         command = [shutil.which('node'), ROOT / 'scripts/retouch-worker.mjs']
     else:
+        if p['task']['options'].get('appearance'):
+            raise H3Error('외형 참조에는 공유 Qwen 이미지 편집기가 필요합니다.')
         python = ROOT / '.venv-video-studio/bin/python'
         if not python.exists():
             raise H3Error('이미지 보정 도구를 먼저 설치하세요: npm run install:studio')
@@ -129,6 +131,13 @@ def run(studio, p, snapshot, work):
     images = sorted(raw.glob('*.png'))
     if not images:
         raise H3Error('선택 구간에서 프레임을 추출할 수 없습니다.')
+    reference = None
+    if opts.get('appearance'):
+        reference = work / 'appearance.png'
+        if not reference.is_file():
+            studio.ffmpeg(p, ['-i', studio.file(p['id'], opts['appearance']),
+                              '-frames:v', '1', '-vf', 'scale=512:512:force_original_aspect_ratio=decrease',
+                              '-threads', '1', reference])
     worker = worker_for(studio, p, work)
     times = []
     try:
@@ -137,7 +146,8 @@ def run(studio, p, snapshot, work):
             output = edited / image.name
             if not output.is_file():
                 tick = time.monotonic()
-                worker.edit(dict(input=str(image), output=str(output), seed=0, provider=PROVIDER, prompt=opts['prompt']))
+                worker.edit(dict(input=str(image), output=str(output), seed=0, provider=PROVIDER, appearance=str(reference) if reference else None,
+                                 prompt=opts['prompt'] + (' 두 번째 이미지의 대상 외형을 참고하세요.' if reference else '')))
                 times.append(time.monotonic()-tick)
             studio.progress(p, .9*(i+1)/len(images), f'대상 교정 {i+1}/{len(images)} 프레임')
     finally:

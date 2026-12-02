@@ -562,7 +562,14 @@ class VideoStudio:
             if operation == 'region-edit':
                 from .region_edit import settings
                 c = self.find(p, options.get('clip'))
+                reference = options.get('referenceClip')
                 options = settings(c, self.variant(c), options)
+                if reference:
+                    reference_clip = self.find(p, reference)
+                    chosen = self.variant(reference_clip)
+                    if not chosen and not reference_clip.get('image'):
+                        raise H3Error('참조 장면에 영상이나 이미지가 필요합니다.')
+                    options['appearance'] = chosen['file'] if chosen else reference_clip['image']
             if operation == 'upscale':
                 options['scale'] = int(number(options.get('scale', 2), 2, 4, '업스케일 배율'))
                 if options['scale'] not in (2, 4) or options.get('model', 'illustration') not in ('illustration', 'photo', 'anime'):
