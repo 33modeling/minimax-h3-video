@@ -25,18 +25,22 @@ def settings(clip, variant, body):
     if end - start < 1 / variant['fps']:
         raise H3Error('적어도 한 프레임 이상의 구간을 선택하세요.')
     preview = body.get('preview') is True
+    provider = body.get('provider', PROVIDER)
+    if provider not in ('qwen-image', 'qwen-image-turbo', 'qwen-image-quantized'):
+        raise H3Error('지원하는 교정 모델을 선택하세요.')
     points = {k: number(body.get(k), 0, 1, '대상 중심') for k in ('x', 'y', 'lastX', 'lastY')}
     midpoint = body.get('midpoint')
     if midpoint is not None:
         if not isinstance(midpoint, dict):
             raise H3Error('중간 키프레임 좌표를 확인하세요.')
         midpoint = {axis: number(midpoint.get(axis), 0, 1, '중간 위치') for axis in ('x', 'y')}
-    return dict(midpoint=midpoint, clip=clip['id'], source=variant['id'], prompt=prompt, start=start, end=end,
+    return dict(provider=provider, midpoint=midpoint, clip=clip['id'], source=variant['id'], prompt=prompt, start=start, end=end,
                 preview=preview, fraction=number(body.get('fraction'), .05, 1, '영역 폭'), **points)
 
 
 def worker_for(studio, p, work):
-    prefix, endpoints = endpoint_lanes(PROVIDER)
+    provider = p["task"]["options"].get("provider", PROVIDER)
+    prefix, endpoints = endpoint_lanes(provider)
     shared = Path(os.environ.get('STORYBOOK_MAKER_ROOT', ROOT.parent / 'storybook-maker'))
     if (shared / 'src/providers/qwen-image.mjs').is_file() and shutil.which('node'):
         command = [shutil.which('node'), ROOT / 'scripts/retouch-worker.mjs']
@@ -48,7 +52,7 @@ def worker_for(studio, p, work):
             raise H3Error('이미지 보정 도구를 먼저 설치하세요: npm run install:studio')
         command = [python, ROOT / 'scripts/qwen-retouch.py', '--worker']
     env = {**os.environ, prefix+'_BASE_URL': endpoints[0], 'H3_FRAME_ENDPOINT': endpoints[0],
-           'H3_FRAME_PROVIDER': PROVIDER, 'STORYBOOK_MAKER_ROOT': str(shared)}
+           'H3_FRAME_PROVIDER': provider, 'STORYBOOK_MAKER_ROOT': str(shared)}
     return RetouchWorker(command, env, work / 'region-edit.log', lambda: studio.check_pause(p))
 
 
@@ -146,7 +150,7 @@ def run(studio, p, snapshot, work):
             output = edited / image.name
             if not output.is_file():
                 tick = time.monotonic()
-                worker.edit(dict(input=str(image), output=str(output), seed=0, provider=PROVIDER, appearance=str(reference) if reference else None,
+                worker.edit(dict(input=str(image), output=str(output), seed=0, provider=opts.get("provider", PROVIDER), appearance=str(reference) if reference else None,
                                  prompt=opts['prompt'] + (' 두 번째 이미지의 대상 외형을 참고하세요.' if reference else '')))
                 times.append(time.monotonic()-tick)
             studio.progress(p, .9*(i+1)/len(images), f'대상 교정 {i+1}/{len(images)} 프레임')
@@ -171,7 +175,7 @@ def run(studio, p, snapshot, work):
     expected = duration if opts['preview'] else variant['duration']
     if abs(info['duration'] - expected) > max(.15, 2/fps):
         raise H3Error('결과 길이가 선택 구간과 달라 저장을 중단했습니다.')
-    if times:
+    if times and opts.get("provider", PROVIDER) == PROVIDER:
         stats = p.setdefault('regionTimings', {})
         stats[profile_key(ew, eh)] = dict(secondsPerFrame=sum(times)/len(times), samples=len(times), width=ew, height=eh)
     if opts['preview']:

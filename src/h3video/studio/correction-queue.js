@@ -40,9 +40,9 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
   dialog.innerHTML = `<h2>컷별 교정 대기열</h2><video controls preload="auto" crossorigin="anonymous" style="width:min(100%,600px)"></video>
     <p><button data-detect>자동 컷 감지</button> <button data-close>닫기</button></p>
     <label>후보별 교정 지시 <textarea rows="3" placeholder="후보 하나당 한 줄"></textarea></label>
-    <label>외형 참조 장면 <select data-reference></select></label><label><input type="checkbox" data-preview checked> 짧은 미리보기로 등록</label><div data-cuts></div><p><button data-queue>선택 구간 후보 등록</button>
+    <label>외형 참조 장면 <select data-reference></select></label><label><input type="checkbox" data-preview checked> 짧은 미리보기로 등록</label><label>후보 모델 <select data-provider><option value="qwen-image">Qwen 기본</option><option value="qwen-image-turbo">Qwen Turbo</option><option value="qwen-image-quantized">Qwen 양자화</option></select></label><div data-cuts></div><p><button data-queue>선택 구간 후보 등록</button>
     <button data-pending>대기 작업 실행</button> <button data-failed>실패만 재시도</button></p>
-    <p role="status"></p><ol></ol>`;
+    <p role="status"></p><ol></ol><div data-candidates style="display:flex;flex-wrap:wrap;gap:1rem"></div>`;
   const get = selector => dialog.querySelector(selector);
   const video = get('video');
   const status = get('[role=status]');
@@ -64,16 +64,43 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
       return row;
     }));
   }
+  const selections = new Set();
+  function compare() {
+    get('[data-candidates]').replaceChildren(...[...selections].map(job => {
+      const card = document.createElement('section');
+      card.style.flex = '1 1 220px';
+      const title = document.createElement('p');
+      title.textContent = job.prompt+' · '+(job.provider || 'qwen-image');
+      const player = document.createElement('video');
+      player.controls = true;
+      player.preload = 'metadata';
+      player.style.width = '100%';
+      player.src = new URL(job.resultUrl, url);
+      card.append(title, player);
+      return card;
+    }));
+  }
   const save = () => {
-    localStorage.setItem(storageKey, JSON.stringify(jobs));
+
     get('ol').replaceChildren(...jobs.map(job => {
       const row = document.createElement('li');
       row.textContent = job.start.toFixed(2)+'초 · '+job.prompt+' · '+job.state;
       if (job.seconds != null) row.append(' · '+job.seconds+'초 소요');
       const result = clip.variants.find(item => item.id === job.result) || (job.result?.url ? job.result : null);
-      if (result) {
+      if (result?.url) job.resultUrl = result.url;
+      if (job.resultUrl) {
+        const toggle = document.createElement('input');
+        toggle.type = 'checkbox';
+        toggle.checked = selections.has(job);
+        toggle.setAttribute('aria-label', '나란히 비교 '+job.prompt);
+        toggle.onchange = () => {
+          if (toggle.checked && selections.size < 3) selections.add(job);
+          else { selections.delete(job); toggle.checked = false; }
+          compare();
+        };
+        row.append(toggle);
         const link = document.createElement('a');
-        link.href = new URL(result.url, url);
+        link.href = new URL(job.resultUrl, url);
         link.textContent = ' 후보 열기';
         row.append(link);
       }
@@ -82,7 +109,7 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
         finish.textContent = '이 후보의 최종 교정 등록';
         finish.onclick = () => {
           if (running || jobs.length >= 200) return;
-          jobs.push({start:job.start,end:job.end,prompt:job.prompt,referenceClip:job.referenceClip,state:'대기'});
+          jobs.push({start:job.start,end:job.end,prompt:job.prompt,referenceClip:job.referenceClip,provider:job.provider,state:'대기'});
           save();
         };
         row.append(' ', finish);
@@ -90,6 +117,7 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
       if (job.error) row.append(' · '+job.error);
       return row;
     }));
+    localStorage.setItem(storageKey, JSON.stringify(jobs));
   };
   const guard = action => async () => {
     if (running) return;
@@ -112,7 +140,7 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
     if (jobs.length + prompts.length * checked.length > 200) throw Error('한 장면에는 최대 200개 후보를 등록할 수 있습니다.');
     for (const checkbox of checked) {
       const [start,end] = cuts[Number(checkbox.value)];
-      for (const prompt of prompts) jobs.push({start,end,prompt,referenceClip:reference.value,preview:get('[data-preview]').checked,state:'대기'});
+      for (const prompt of prompts) jobs.push({start,end,prompt,referenceClip:reference.value,provider:get('[data-provider]').value,preview:get('[data-preview]').checked,state:'대기'});
     }
     save();
   });
@@ -126,7 +154,7 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
         save();
         try {
           current = await submit({clip:clip.id,source:source.id,start:job.start,end:job.end,
-            prompt:job.prompt,referenceClip:job.referenceClip,x:.5,y:.5,lastX:.5,lastY:.5,fraction:1,preview:Boolean(job.preview)});
+            prompt:job.prompt,referenceClip:job.referenceClip,provider:job.provider,x:.5,y:.5,lastX:.5,lastY:.5,fraction:1,preview:Boolean(job.preview)});
           job.task = current.task.id;
           save();
         } catch (error) {
