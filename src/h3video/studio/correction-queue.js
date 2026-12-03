@@ -72,6 +72,7 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
       const title = document.createElement('p');
       title.textContent = job.prompt+' · '+(job.provider || 'qwen-image');
       const player = document.createElement('video');
+      player.dataset.sourceStart = job.preview ? String(job.result?.start ?? job.start) : '0';
       player.controls = true;
       player.preload = 'metadata';
       player.style.width = '100%';
@@ -85,15 +86,22 @@ export function openCorrectionQueue({project, clip, source, url, submit, refresh
     for (const follower of players.slice(1)) {
       follower.controls = false;
       follower.muted = true;
+      const offset = Number(leader.dataset.sourceStart) - Number(follower.dataset.sourceStart);
       const align = () => {
-        if (Number.isFinite(follower.duration)) follower.currentTime = Math.min(leader.currentTime, follower.duration);
+        const time = leader.currentTime + offset;
+        const available = time >= 0 && time < follower.duration;
+        follower.style.visibility = available ? 'visible' : 'hidden';
+        if (!available) {
+          follower.pause();
+          return;
+        }
+        if (Math.abs(follower.currentTime - time) > .15) follower.currentTime = time;
+        if (!leader.paused && follower.paused) follower.play().catch(() => {});
       };
-      leader.addEventListener('seeked', align);
-      leader.addEventListener('play', () => { align(); follower.play().catch(() => {}); });
+      follower.addEventListener('loadedmetadata', align);
+      for (const event of ['play', 'seeked', 'timeupdate']) leader.addEventListener(event, align);
       leader.addEventListener('pause', () => follower.pause());
-      leader.addEventListener('timeupdate', () => {
-        if (Math.abs(follower.currentTime - leader.currentTime) > .2) align();
-      });
+      align();
     }
   }
   const save = () => {
