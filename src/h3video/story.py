@@ -152,6 +152,18 @@ def cast_look(c: dict) -> str:
     return c["lookEn"] or ", ".join(x for x in (c["age"], c["look"], c["outfit"]) if x)
 
 
+def before_speech(prompt: str, extra: str) -> str:
+    """extra 를 첫 대사(<d>…</d>)가 든 문장 앞에 넣는다. 대사가 없으면 끝에 붙인다."""
+    if not extra:
+        return prompt
+    at = prompt.find("<d>")
+    if at < 0:
+        return prompt + extra
+    start = max(prompt.rfind(". ", 0, at), prompt.rfind("\n", 0, at))
+    cut = start + (2 if prompt[start:start + 2] == ". " else 1) if start >= 0 else 0
+    return (prompt[:cut].rstrip() + extra + " " + prompt[cut:].lstrip()).strip()
+
+
 def cast_lines(prompt: str, about: str, cast: list[dict]) -> str:
     """이름이 나오는 장면의 프롬프트에 그 인물의 외모·성격·말투·목소리를 붙인다. 이미 들어 있는 문구는 다시 붙이지 않는다."""
     parts = []
@@ -355,9 +367,10 @@ def load_story(data, images: list[str] | None = None, base: Path | None = None, 
         secs, how = auto_seconds(r.get("text", ""), r.get("seconds"))
         prompt = r.get("prompt") or video_prompt(r["scene"], image=bool(r.get("image")), style=r.get("style", ""),
                                                  characters=r.get("characters", ""), text=r.get("text", ""), narration=False)
-        # 인물 설정은 내레이션(<d>…</d>) 앞에 붙인다
-        prompt += cast_lines(prompt, " ".join(str(r.get(k) or "") for k in ("prompt", "scene", "text", "characters", "label", "about")), people)
-        if narration and r.get("text"):
+        # 인물 설정은 대사·내레이션(<d>…</d>) 앞에 붙인다
+        prompt = before_speech(prompt, cast_lines(prompt, " ".join(str(r.get(k) or "") for k in ("prompt", "scene", "text", "characters", "label", "about")), people))
+        # 영상 콘티처럼 프롬프트에 이미 대사(<d>)가 있으면 화면 자막을 내레이션으로 또 읽지 않는다(목소리가 겹친다)
+        if narration and r.get("text") and "<d>" not in prompt:
             prompt += narration_line(r["text"])
         s = r.get("seed")
         clips.append(Clip(id=r["id"], label=r["label"], prompt=prompt, seconds=secs, image=r.get("image"), text=r.get("text", ""),

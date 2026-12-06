@@ -235,5 +235,32 @@ class StoryRunTest(unittest.TestCase):
             httpd.shutdown(); httpd.server_close()
 
 
+class FrameSpeechTest(unittest.TestCase):
+    """영상 콘티(FRAME)가 보낸 대사 <d>…</d>: 자막을 또 읽지 않고, 인물 설정은 대사 앞에 넣는다."""
+
+    def board(self, video, caption="첫 손님", audio=""):
+        return {"brief": {"ratio": "9:16", "cast": [{"name": "민지", "lookEn": "a girl with a bob cut", "voice": "clear voice"}]},
+                "board": {"title": "우산", "scenes": [{"title": "만남", "duration": 8, "visual": "민지가 우산을 편다", "audio": audio,
+                                                       "caption": caption, "videoPrompt": video, "negativePrompt": "text"}]}}
+
+    def test_speech_in_prompt_skips_caption_voice_and_keeps_cast_before_speech(self):
+        st = S.load_story(self.board('Minji opens a yellow umbrella. The character "민지" says: <d>[Korean] 같이 쓸래?</d>'))
+        p = st.clips[0].prompt
+        self.assertEqual(p.count("<d>"), 1)
+        self.assertNotIn("첫 손님", p)
+        self.assertLess(p.index("Character (민지)"), p.index("<d>"))
+        self.assertLess(p.index("Voice of 민지"), p.index("<d>"))
+        self.assertEqual(st.clips[0].seconds, 8)
+
+    def test_without_speech_caption_is_still_read(self):
+        p = S.load_story(self.board("Minji opens a yellow umbrella.")).clips[0].prompt
+        self.assertIn("<d>[Korean] 첫 손님</d>", p)
+
+    def test_before_speech(self):
+        self.assertEqual(S.before_speech("A. B says <d>x</d>", " C."), "A. C. B says <d>x</d>")
+        self.assertEqual(S.before_speech("A", " C."), "A C.")
+        self.assertEqual(S.before_speech("<d>x</d>", " C."), "C. <d>x</d>")
+
+
 if __name__ == "__main__":
     unittest.main()
