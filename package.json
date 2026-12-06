@@ -17,7 +17,8 @@
     "test:ai-keys": "node --test tests/ai-keys.test.mjs && node tests/e2e/ai_keys.mjs",
     "test:features": "node tests/e2e/features.mjs",
     "test:guide": "node tests/e2e/help_guide.mjs",
-    "test:ui-audit": "node tests/e2e/ui_audit.mjs"
+    "test:ui-audit": "node tests/e2e/ui_audit.mjs",
+    "test:prompt-helper": "node tests/e2e/prompt_helper.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

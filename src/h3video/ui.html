@@ -335,6 +335,7 @@ details.ai-box{margin-top:14px;border-top:1px solid var(--line);padding-top:10px
       <div class="ai-write-row" id="ai-write-row" hidden><button type="button" class="btn" id="ai-write">미리 다듬기</button></div>
       <div class="help" id="prompt-help">한국어로 대강 써도 돼요. 서버가 영상용 글로 다듬어서 만들어요. <span class="kbd">Ctrl+Enter</span> 로 바로 만들기.</div>
       <div class="help" id="cast-use" hidden></div>
+      <div id="prompt-helper"></div>
     </div>
     <div class="field" data-modes="text fl ref">
       <div class="grid3">
@@ -1689,5 +1690,13 @@ Promise.all([import('./studio/editor.js?v=performance-20261103'),import('./studi
 }).catch(error=>toast('영상 편집실을 불러오지 못했습니다: '+error.message));
 multiRefresh();
 if(window.opener)window.opener.postMessage({type:'video-maker-ready'},'*');
+</script><script type="module">
+// 짧은 글 → 자세한 영상 프롬프트(로컬 LLM 또는 복사·붙여넣기). 연결 설정은 같은 사이트의 다른 창작 앱과 함께 쓴다.
+import {mountPromptHelper,localAsk} from './studio/prompt-helper.js';
+import {qwenMessage,loadLocalLlm} from './studio/local-llm.js';
+const prompt=document.getElementById('prompt'),negative=document.getElementById('negative');
+mountPromptHelper(document.getElementById('prompt-helper'),{kind:'video',getText:()=>prompt.value,
+  apply:r=>{prompt.value=r.prompt;prompt.dispatchEvent(new Event('input',{bubbles:true}));if(r.negative&&negative){negative.value=r.negative;negative.dispatchEvent(new Event('input',{bubbles:true}));}},
+  ask:localAsk({qwenMessage,loadLocalLlm})});
 </script><script defer src="./studio/comparison-export.js"></script>
 </body></html>
