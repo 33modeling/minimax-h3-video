@@ -18,6 +18,7 @@ import { isJsonFile, isZipFile, isMediaFile, zipToFiles, pickJson, sortDropped }
 import { checkDecodable, StillFrames, SequentialFrames, mixAudio } from './render/media.js';
 import { prepareSegments, drawFrame, frameCount } from './render/draw.js';
 import { pickEngine, exportVideo, Cancelled } from './render/export.js';
+import { initUploadPanel } from './app/upload-panel.js';
 import { generateScene, checkConnection, DEFAULT_H3VIDEO, DEFAULT_FL2VA, DEFAULT_REF2VA, H3_SHORT_EDGE } from './ai/generate.js';
 import { sourceFrames } from './ai/frames.js';
 import { takeHandoff } from '../../src/h3video/studio/handoff-store.js';
@@ -54,6 +55,7 @@ const LS = {
 };
 
 let captionControls = {refresh(){}};
+const uploadPanel = initUploadPanel();
 const state = {
   jsonText: '',
   jsonLabel: '', // 1번 칸에 보일 이름(파일 이름·직접 입력·예시 등)
@@ -73,7 +75,7 @@ let recoveryId=LS.get('shorts.recovery.current')||crypto.randomUUID(),recoveryRe
 LS.set('shorts.recovery.current',recoveryId);
 async function saveCurrent(){if(!recoveryReady||!state.jsonText.trim())return;const draft={id:recoveryId,jsonText:state.jsonText,files:[...state.files],paused:Boolean(state.paused)};recoveryWrites=recoveryWrites.then(()=>saveDraft(draft)).catch(()=>{el.recoveryMessage.textContent='기기 저장 공간을 확인해 주세요. 현재 작업은 유지하며 결과를 내려받을 수 있습니다.';});await recoveryWrites;await refreshLibrary();}
 async function refreshLibrary(){try{const rows=await listProjects();el.recoveryLibrary.replaceChildren(new Option('저장한 영상 작업', ''),...rows.map(row=>new Option(row.title+(row.paused?' · 일시중지':''),row.id)));el.recoveryLibrary.value=recoveryId;}catch{}}
-async function restoreSaved(saved){if(!saved)return;recoveryId=saved.id;LS.set('shorts.recovery.current',recoveryId);state.files=saved.files.filter(Boolean);slotFiles.media=[...state.files];slotFiles.image=[];slotFiles.refs=[];state.generated=saved.generated;state.paused=saved.paused;setJsonText(saved.jsonText,'저장한 작업');el.resultBox.hidden=true;el.resultEmpty.hidden=false;if(saved.output){if(state.resultUrl)URL.revokeObjectURL(state.resultUrl);state.resultUrl=URL.createObjectURL(saved.output);el.resultVideo.src=state.resultUrl;el.downloadLink.href=state.resultUrl;el.downloadLink.download=saved.output.name;el.downloadLink.textContent='저장한 영상 내려받기';el.resultBox.hidden=false;el.resultEmpty.hidden=true;}el.recoveryMessage.textContent=`저장본을 열었습니다. 완료한 AI 장면 ${state.generated.size}개를 재사용합니다.`;await analyze();}
+async function restoreSaved(saved){if(!saved)return;recoveryId=saved.id;LS.set('shorts.recovery.current',recoveryId);state.files=saved.files.filter(Boolean);slotFiles.media=[...state.files];slotFiles.image=[];slotFiles.refs=[];state.generated=saved.generated;state.paused=saved.paused;setJsonText(saved.jsonText,'저장한 작업');el.resultBox.hidden=true;el.resultEmpty.hidden=false;if(saved.output){if(state.resultUrl)URL.revokeObjectURL(state.resultUrl);state.resultUrl=URL.createObjectURL(saved.output);el.resultVideo.src=state.resultUrl;el.downloadLink.href=state.resultUrl;el.downloadLink.download=saved.output.name;el.downloadLink.textContent='저장한 영상 내려받기';el.resultBox.hidden=false;el.resultEmpty.hidden=true;uploadPanel.videoReady({blob:saved.output,name:saved.output.name||''});}el.recoveryMessage.textContent=`저장본을 열었습니다. 완료한 AI 장면 ${state.generated.size}개를 재사용합니다.`;await analyze();}
 const pctx = el.preview.getContext('2d', { alpha: false });
 const scratch = document.createElement('canvas');
 const status = new StatusView(el.statusBox, el.liveStatus);
@@ -799,6 +801,7 @@ async function make() {
     el.resultEmpty.hidden = true;
     el.downloadLink.click();
     requestAnimationFrame(() => el.resultBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    uploadPanel.videoReady({ blob, name, spec: job.spec, plan }, { auto: true });
     status.finish(true, `완성했어요: ${name}`);
     status.title('✅ 완료');
     notifyDone(`${name} 완성`, el.notifyChk.checked);

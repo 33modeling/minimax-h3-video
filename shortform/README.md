@@ -20,6 +20,7 @@ shorts doctor && shorts run prompt.json [source.mp4]
 - **영상 만들기에서 받기** — 영상 만들기(video-maker) 작업 카드의 **숏폼으로 보내기**는 다 만든 영상을 같은 출처 IndexedDB(`creative-handoff`, key `shorts-video-input`)에 두고 `/shorts/#from=video` 를 연다. 받은 영상은 '내 영상' 칸에 들어간다(작업 JSON 이 있으면 지금 작업은 작업 목록에 보관하고 새 작업, 파일만 있으면 그 옆에 더함). 30분 넘은 값·영상이 아닌 값은 안내만 한다. 허브 밖(H3 서버가 직접 내준 화면)에서는 영상을 내려받는다.
 - **로컬 서버** — `vite dev`·`vite preview` 는 허브가 내주는 `/creative-ai/client.mjs`(사이트 연결 없음 대역)와 `/fonts/…`(옆 `../../33modeling-site` 체크아웃, `SHORTS_HUB_DIR`)를 같은 주소로 내준다. 허브 밖에서 띄워도 404 콘솔 오류가 나지 않는다.
 - **표지 만들기** — 미리보기에서 고른 장면에 제목을 얹어 숏폼 1080×1920·유튜브 1280×720 PNG로 저장한다(글자색·테두리·위치·크기는 자막 모양 설정).
+- **자동 업로드(YouTube)** — 만들기 칸 아래 '자동 업로드'에서 Google OAuth 클라이언트 ID로 YouTube 계정을 연결하면, 완성한 영상을 YouTube Data API v3 이어 올리기로 바로 올린다(제목에 `#Shorts` 자동 추가, 공개 범위·아동용 여부·카테고리·태그). '영상을 다 만들면 YouTube에 바로 올리기'를 켜면 만들기가 끝나자마자 올린다. 서버 없이 브라우저에서 하며 토큰은 탭 메모리에만 둔다(`src/app/youtube-upload.js`, `src/app/upload-panel.js`). 틱톡·인스타그램 릴스는 서버가 필요해 없다.
 
 ## 일시중지 · 저장한 영상 작업
 

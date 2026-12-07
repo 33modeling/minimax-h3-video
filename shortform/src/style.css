@@ -430,3 +430,28 @@ label.block textarea { resize: vertical; font: inherit; }
   .settings select, .caption-fields :is(input, select), .frame-tools select { min-height: 44px; }
   #scrub { min-height: 44px; }
 }
+
+/* 자동 업로드 */
+.upload-box { display: grid; gap: 10px; padding: 12px; margin-top: 12px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface-2); min-width: 0; }
+.upload-box h3 { margin: 0; font-size: 16px; }
+.upload-box label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); min-width: 0; }
+.upload-box label.notify { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.upload-box input[type=text], .upload-box textarea, .upload-box select { min-height: 44px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; width: 100%; min-width: 0; box-sizing: border-box; }
+.upload-box textarea { resize: vertical; }
+.upload-box .ghost.small, .upload-box .primary { min-height: 44px; }
+.upload-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.upload-account { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.upload-setup summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+.upload-steps { margin: 6px 0; padding-left: 20px; font-size: 13px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.upload-steps code { overflow-wrap: anywhere; }
+.upload-note, .upload-other, .upload-warn { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.upload-warn { color: var(--warn, #b26a00); }
+.upload-form { display: grid; gap: 10px; }
+.upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.upload-kids { border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; margin: 0; display: grid; gap: 2px; }
+.upload-kids legend { font-size: 13px; color: var(--ink-2); padding: 0 4px; }
+.upload-kids label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.upload-progress { display: flex; align-items: center; gap: 8px; }
+.upload-progress progress { flex: 1; height: 12px; }
+.upload-msg { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.upload-msg a { font-weight: 700; }

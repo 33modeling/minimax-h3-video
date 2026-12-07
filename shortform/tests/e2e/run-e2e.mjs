@@ -177,6 +177,20 @@ function composeJob(template, extra = {}) {
 }
 const composeFiles = (template) => (template === 'montage' ? media('src1.mp4', 'src2.mp4', 'src3.mp4', 'bgm.m4a') : media('base.mp4', 'src1.mp4', 'src2.mp4', 'bgm.m4a'));
 
+// 자동 업로드: Google 로그인 도구·YouTube API 를 가짜로 바꿔 끼운다
+async function fakeYoutube(page, seen) {
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PUT,OPTIONS', 'access-control-expose-headers': 'Location' };
+  await page.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google={accounts:{oauth2:{initTokenClient:(c)=>({requestAccessToken:()=>setTimeout(()=>c.callback({access_token:'e2e-token',expires_in:3600,scope:'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly'}),10)}),revoke:(t,cb)=>cb&&cb()}}};` }));
+  await page.route('https://www.googleapis.com/youtube/v3/channels**', (r) => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: cors }) : r.fulfill({ headers: cors, json: { items: [{ id: 'UC1', snippet: { title: '시험 채널' } }] } }));
+  await page.route('https://www.googleapis.com/upload/youtube/v3/videos**', async (r) => {
+    const q = r.request();
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+    if (q.method() === 'POST') { seen.init = { auth: q.headers()['authorization'], body: q.postDataJSON() }; return r.fulfill({ status: 200, headers: { ...cors, Location: 'https://www.googleapis.com/upload/youtube/v3/videos?upload_id=e2e' } }); }
+    seen.bytes = (q.postDataBuffer() || Buffer.alloc(0)).length;
+    return r.fulfill({ headers: cors, json: { id: 'e2eVid', status: { privacyStatus: seen.init?.body?.status?.privacyStatus || 'private', uploadStatus: 'uploaded' } } });
+  });
+}
+
 const scenarios = {
   // 템플릿 4종(데스크톱): MP4 H.264+AAC 720x1280, 3.5초 프레임을 한 줄로 모아 둔다
   async templates() {
@@ -885,6 +899,54 @@ const scenarios = {
     await d.page.waitForTimeout(800);
     await d.page.screenshot({ path: join(OUT, 'ui-desktop-done.png') });
     await d.done();
+  },
+
+  // 자동 업로드: 데스크톱은 계정 연결 + '다 만들면 바로 올리기', 폰은 양식으로 직접 올리기(가짜 Google·YouTube)
+  async upload() {
+    for (const vp of ['desktop', 'phone']) {
+      const tag = `upload-${vp}`;
+      const seen = {};
+      const { page, done } = await newPage(tag, { vp });
+      await fakeYoutube(page, seen);
+      await page.locator('#ytSetup summary').click().catch(() => {});
+      if (!(await page.locator('#ytClientId').isVisible())) await page.locator('#ytSetup summary').click();
+      await page.fill('#ytClientId', 'abc');
+      await page.click('#ytConnect');
+      await page.waitForFunction(() => /형식/.test(document.getElementById('ytMessage').textContent));
+      await page.fill('#ytClientId', '123456-e2e.apps.googleusercontent.com');
+      await page.click('#ytConnect');
+      await page.waitForFunction(() => document.getElementById('ytAccount').textContent.includes('시험 채널'));
+      if (vp === 'desktop') {
+        await page.check('#ytAuto');
+        await page.evaluate(() => { document.querySelector('input[name=ytKids][value=no]').checked = true; document.querySelector('input[name=ytKids][value=no]').dispatchEvent(new Event('change')); });
+      }
+      await loadJob(page, tag, composeJob('cutaway', { title: '업로드 확인 영상' }), composeFiles('cutaway'));
+      await waitReady(page, tag);
+      await makeAndDownload(page, tag);
+      if (vp === 'phone') {
+        check(!(await page.locator('#ytForm').isHidden()), `${tag}: 올리기 양식이 안 보임`);
+        check((await page.inputValue('#ytTitle')) === '업로드 확인 영상 #Shorts', `${tag}: 제목 기본값 ${await page.inputValue('#ytTitle')}`);
+        await page.click('#ytUpload');
+        await page.waitForFunction(() => /아동용/.test(document.getElementById('ytMessage').textContent));
+        await page.check('input[name=ytKids][value=no]');
+        await page.selectOption('#ytPrivacy', 'unlisted');
+        await page.click('#ytUpload');
+      }
+      await page.waitForFunction(() => !!document.querySelector('#ytMessage a[href="https://youtube.com/shorts/e2eVid"]'), null, { timeout: 30000 })
+        .catch(async () => { throw new Error(`${tag}: 업로드 완료 안 됨 — ${await page.locator('#ytMessage').innerText()}`); });
+      check(seen.init?.auth === 'Bearer e2e-token', `${tag}: 토큰이 안 실림`);
+      check(seen.init?.body?.snippet?.title === '업로드 확인 영상 #Shorts', `${tag}: 제목 ${seen.init?.body?.snippet?.title}`);
+      check(seen.init?.body?.status?.privacyStatus === (vp === 'phone' ? 'unlisted' : 'private'), `${tag}: 공개 범위 ${seen.init?.body?.status?.privacyStatus}`);
+      check(seen.bytes > 1000, `${tag}: 보낸 영상 크기 ${seen.bytes}`);
+      check((await page.evaluate(() => Object.keys(localStorage).filter((k) => /token/i.test(k) || /e2e-token/.test(localStorage.getItem(k) || '')))).length === 0, `${tag}: 토큰이 localStorage 에 남음`);
+      if (vp === 'phone') {
+        check((await overflow(page)) <= 1, `${tag}: 가로 넘침`);
+        const small = await page.$$eval('#uploadBox button, #uploadBox input[type=radio], #uploadBox select', (els) => els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44 && !(e.type === 'radio')).map((e) => e.id || e.textContent));
+        check(small.length === 0, `${tag}: 44px 안 되는 단추 ${small.join(',')}`);
+      }
+      await page.locator('#uploadBox').screenshot({ path: join(OUT, `${tag}.png`) });
+      await done();
+    }
   },
 };
 

@@ -274,6 +274,44 @@
           </div>
           <p class="result-empty" id="resultEmpty">완성된 영상은 여기에 나와요.</p>
         </div>
+        <section class="upload-box" id="uploadBox" aria-labelledby="uploadTitle">
+          <h3 id="uploadTitle">자동 업로드</h3>
+          <p class="upload-account"><span id="ytAccount">YouTube 계정이 연결되지 않았습니다.</span></p>
+          <div class="upload-row"><button type="button" class="ghost small" id="ytConnect">YouTube 계정 연결</button><button type="button" class="ghost small" id="ytDisconnect" hidden>연결 끊기</button></div>
+          <label class="notify"><input type="checkbox" id="ytAuto"> 영상을 다 만들면 YouTube에 바로 올리기</label>
+          <details class="upload-setup" id="ytSetup">
+            <summary>업로드 계정 연결 설정</summary>
+            <ol class="upload-steps">
+              <li>Google Cloud Console에서 프로젝트를 만들고 <b>YouTube Data API v3</b>를 사용 설정합니다.</li>
+              <li><b>OAuth 동의 화면</b>을 만들고, 테스트 중이면 내 Google 계정을 테스트 사용자로 넣습니다.</li>
+              <li><b>사용자 인증 정보 → OAuth 클라이언트 ID → 웹 애플리케이션</b>을 만듭니다.</li>
+              <li><b>승인된 자바스크립트 원본</b>에 <code>https://33modeling.pages.dev</code>와 로컬 아케이드 주소(예: <code>http://localhost:4173</code>)를 넣습니다.</li>
+              <li>만든 클라이언트 ID를 아래에 붙여 넣고 <b>YouTube 계정 연결</b>을 누릅니다.</li>
+            </ol>
+            <label>OAuth 클라이언트 ID<input id="ytClientId" type="text" spellcheck="false" autocomplete="off" placeholder="123456789-abc.apps.googleusercontent.com"></label>
+            <button type="button" class="ghost small" id="ytSaveId">저장</button>
+            <p class="upload-note">클라이언트 ID만 이 브라우저에 저장합니다. 로그인 토큰은 저장하지 않아서, 새로 열면 다시 연결해야 합니다.</p>
+            <p class="upload-note">Google이 아직 검사하지 않은 API 프로젝트로 올린 영상은 비공개로 잠길 수 있습니다. 공개로 올리려면 YouTube API 감사를 통과해야 합니다. 하루에 올릴 수 있는 수도 기본 할당량으로 제한됩니다.</p>
+          </details>
+          <form class="upload-form" id="ytForm" hidden>
+            <label>제목 <small>(#Shorts가 없으면 붙입니다, 100자까지)</small><input id="ytTitle" type="text" maxlength="100" required autocomplete="off"></label>
+            <label>설명<textarea id="ytDesc" rows="3" maxlength="5000"></textarea></label>
+            <label>태그 <small>(쉼표로 구분)</small><input id="ytTags" type="text" autocomplete="off"></label>
+            <div class="upload-grid">
+              <label>공개 범위<select id="ytPrivacy"><option value="private">비공개</option><option value="unlisted">일부 공개</option><option value="public">공개</option></select></label>
+              <label>카테고리<select id="ytCategory"></select></label>
+            </div>
+            <fieldset class="upload-kids"><legend>아동용 영상인가요? (YouTube 필수 항목)</legend>
+              <label><input type="radio" name="ytKids" value="no"> 아니요, 아동용이 아닙니다</label>
+              <label><input type="radio" name="ytKids" value="yes"> 예, 아동용입니다</label>
+            </fieldset>
+            <p class="upload-warn" id="ytWarn" hidden></p>
+            <div class="upload-row"><button type="submit" class="primary" id="ytUpload">YouTube에 올리기</button><button type="button" class="ghost small" id="ytCancel" hidden>멈추기</button></div>
+            <div class="upload-progress" id="ytProgressBox" hidden><progress id="ytProgress" max="1" value="0"></progress><span id="ytProgressText">0%</span></div>
+          </form>
+          <p class="upload-msg" id="ytMessage" role="status" aria-live="polite"></p>
+          <p class="upload-other"><b>틱톡·인스타그램 릴스</b>: 서버가 필요해 아직 없습니다. 틱톡 업로드 API는 앱 심사와 비밀 키가, 릴스 업로드 API는 비즈니스 계정·Facebook 앱·공개 영상 주소가 필요합니다.</p>
+        </section>
         <!-- 프레임 PNG·표지: 만들기 버튼 아래에 둔다(위에 두면 붙어 있는 오른쪽 칸에서 만들기 버튼이 화면 밖으로 밀려났다) -->
         <div class="frame-tools"><label>미리보기 안전 여백<select id="safeArea"><option value="off">표시 안 함</option><option value="action">사방 10%</option><option value="vertical">세로 영상 UI 여백 참고</option></select></label><button type="button" id="stillExport" class="ghost small" disabled>현재 프레임 PNG 저장</button><p>여백은 미리보기 참고선이며 영상·PNG에 들어가지 않습니다. 플랫폼마다 화면 UI가 다를 수 있습니다.</p><p id="stillMessage" role="status"></p><div class="cover-tools" id="coverTools"><h3>표지 만들기</h3><p>미리보기에서 고른 장면에 제목을 얹어 PNG로 저장합니다. 글자색·테두리·위치·크기는 아래 자막 모양 설정을 따릅니다.</p><label>표지 제목<input id="coverTitle" type="text" maxlength="80" placeholder="표지에 넣을 제목" autocomplete="off"></label><label>크기<select id="coverSize"><option value="shorts">숏폼 1080×1920</option><option value="youtube">유튜브 1280×720</option></select></label><button type="button" id="coverExport" class="ghost small" disabled>표지 PNG 저장</button><p id="coverMessage" role="status"></p><img id="coverPreview" alt="저장한 표지 미리보기" hidden></div></div>
         <div class="engine" id="engineNote"></div>
