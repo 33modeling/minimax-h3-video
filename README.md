@@ -5,6 +5,43 @@
 [버그·회귀 영구 기록: 증상·책임 근거·커밋·실패·검증 한계](docs/BUG-LEDGER.md)
 
 
+<!-- code-structure:begin -->
+## 코드 구조
+
+![minimax-h3-video · 코드 구조](./docs/code-structure.svg)
+
+[원본 SVG](./docs/code-structure.svg) · [분석 기준 `d447d13dc8`](https://github.com/33modeling/minimax-h3-video/tree/d447d13dc89dd7a9a4dc43c74e6450c02464965a)
+
+<details>
+<summary>그림에 표시한 경로와 근거</summary>
+
+- [`src/h3video/cli.py`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py)
+  - [L23](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L23) 가져옴 → [`src/h3video/config.py`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/config.py)
+  - [L24](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L24) 가져옴 → [`src/h3video/hints.py`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/hints.py)
+  - [L27](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L27) 가져옴 → [`src/h3video/client.py`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/client.py)
+- [`shortform/src/main.js`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/main.js)
+  - [L2](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/main.js#L2) 가져옴 → [`shortform/src/render/still-export.js`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/render/still-export.js)
+  - [L3](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/main.js#L3) 가져옴 → [`shortform/src/render/cover-export.js`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/render/cover-export.js)
+  - [L7](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/main.js#L7) 가져옴 → [`shortform/src/core/spec.js`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/core/spec.js)
+- [`shortform/index.html`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/index.html)
+  - [L354](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/index.html#L354) 불러옴 → [`shortform/src/main.js`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/shortform/src/main.js)
+- [`src/h3video/cli.py:1503`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L1503) · [`main`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L1503)
+  - [L1507](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L1507) 호출식 → [`run_shorts`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L1490)
+  - [L1510](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L1510) 호출식 → [`first_positional`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L1419)
+  - [L1511](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L1511) 호출식 → [`quickstart`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/cli.py#L79)
+
+같이 읽을 테스트
+
+- [`tests/test_cli.py:20`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/tests/test_cli.py#L20) → [`src/h3video/client.py`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/client.py)
+- [`tests/test_stop.py:9`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/tests/test_stop.py#L9) → [`src/h3video/client.py`](https://github.com/33modeling/minimax-h3-video/blob/d447d13dc89dd7a9a4dc43c74e6450c02464965a/src/h3video/client.py)
+
+[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [AGENTS.md](./AGENTS.md)
+
+표시한 버전에서 확인한 경로만 발췌했습니다. 실행 순서와 조건별 분기는 해당 줄에서 확인하세요.
+
+</details>
+<!-- code-structure:end -->
+
 ## H100 설정부터 영상 생성까지
 
 GPU 수와 번호는 자동으로 확인합니다. 실행할 때는 아래 두 명령 중 하나만 고릅니다.
