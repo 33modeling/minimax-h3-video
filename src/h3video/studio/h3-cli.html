@@ -145,7 +145,7 @@ ls -lt "$H3_LOG_DIR"
 # 전체 진단: 생성 서버를 새로 시작하는 명령이 아닙니다.
 bash scripts/diagnose.sh</code></pre><p>가상환경의 import 성공, health 응답, 실제 테스트 영상 생성은 다른 검증입니다. 생성 속도와 품질은 실제 작업의 결과와 서버 로그에서 확인합니다.</p></div></details><details class="h3-section" id="web"><summary><b>07</b><span>웹 UI 사용 · H3 제작실 연결<small>웹 서버와 GPU 생성 서버를 구분</small></span></summary><div class="h3-content"><p>CLI만 사용하면 웹 서버는 필요 없습니다. 웹 UI가 필요할 때만 별도 터미널에서 실행합니다. 아래 명령은 운영자가 사용할 설명이며, 현재 서비스를 자동으로 재시작하지 않습니다.</p><pre><code># 터미널 C · 웹 UI만 시작
 cd /user-volume/minimax-h3-video
-bash scripts/web.sh --cors https://77model.pages.dev</code></pre><p>로컬 브라우저와 노드가 다르면 이미 승인된 보안 연결을 사용합니다. SSH 터널이 필요한 환경에서는 운영자가 다음처럼 루프백에만 연결할 수 있습니다. 방화벽 전체 개방이나 <code>0.0.0.0</code> 공개 바인딩은 이 절차에 필요하지 않습니다.</p><pre><code># 브라우저가 있는 PC에서 — USER@HOST를 실제 서버로 교체
+bash scripts/web.sh --cors https://33modeling.pages.dev</code></pre><p>로컬 브라우저와 노드가 다르면 이미 승인된 보안 연결을 사용합니다. SSH 터널이 필요한 환경에서는 운영자가 다음처럼 루프백에만 연결할 수 있습니다. 방화벽 전체 개방이나 <code>0.0.0.0</code> 공개 바인딩은 이 절차에 필요하지 않습니다.</p><pre><code># 브라우저가 있는 PC에서 — USER@HOST를 실제 서버로 교체
 ssh -N -L 127.0.0.1:8790:127.0.0.1:8790 USER@HOST</code></pre><p>브라우저에서 <code>http://127.0.0.1:8790</code>을 엽니다. 77의 <strong>동영상 만들기</strong>에서 사용할 때는 상단 서버 주소에 이 주소를 넣고 연결합니다. 브라우저가 로컬 네트워크 접근 허용을 요구할 수 있습니다. CORS는 방문한 정확한 출처만 허용하고 <code>*</code>로 바꾸지 마세요.</p><p>화면의 <strong>글로 만들기·그림으로 시작·참고 자료로·JSON 한번에</strong> 중 하나를 선택합니다. 필요한 파일을 넣고 장면 수·길이·시드를 확인한 뒤 생성합니다. 오른쪽 결과 카드에서 재생·저장·명령어로 보기를 사용합니다. 웹 서버를 켜는 것만으로 GPU 모델이 준비되지는 않습니다.</p></div></details><details class="h3-section" id="json"><summary><b>08</b><span>JSON·여러 장면·배치 작업<small>장면별 prompt·seconds·image와 재개</small></span></summary><div class="h3-content"><pre><code>{
   "title": "컵 광고",
   "ratio": "16:9",
