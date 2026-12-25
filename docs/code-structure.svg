@@ -4,7 +4,7 @@
 <rect width="940" height="862" rx="12" fill="#f5f8fa"/>
 <path d="M24 69H916" stroke="#b8cbd4"/>
 <text x="25" y="42" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="23" font-weight="700" text-anchor="start" fill="#0f2e41">minimax-h3-video</text>
-<text x="915" y="41" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="500" text-anchor="end" fill="#3c5869">Git  /  f87d6d3f3d</text>
+<text x="915" y="41" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="16" font-weight="500" text-anchor="end" fill="#3c5869">Git  /  9838d40e9a</text>
 <rect x="24" y="150" width="342" height="56" rx="7" fill="#152f45" stroke="#152f45"/>
 <text x="38" y="173" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#ffffff">cli.py</text>
 <text x="38" y="195" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="14" font-weight="500" text-anchor="start" fill="#c4e2ea">src/h3video/</text>
@@ -49,10 +49,10 @@
 <text x="540" y="411" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="14" font-weight="500" text-anchor="start" fill="#466274">shortform/src/render/</text>
 <text x="904" y="390" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="13" font-weight="700" text-anchor="end" fill="#12625c">JS</text>
 <path d="M397 460H516" stroke="#386581" stroke-width="1.8"/><path d="M514 455l10 5-10 5Z" fill="#386581"/>
-<text x="457" y="451" font-family="DejaVu Sans,Noto Sans CJK KR,sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#386581">가져옴</text>
+<text x="457" y="451" font-family="DejaVu Sans,Noto Sans CJK KR,sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#386581">동적 로드</text>
 <rect x="526" y="432" width="390" height="56" rx="7" fill="#ffffff" stroke="#adbfcc"/>
-<text x="540" y="455" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#14364a">spec.js</text>
-<text x="540" y="477" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="14" font-weight="500" text-anchor="start" fill="#466274">shortform/src/core/</text>
+<text x="540" y="455" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="17" font-weight="700" text-anchor="start" fill="#14364a">index.js</text>
+<text x="540" y="477" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="14" font-weight="500" text-anchor="start" fill="#466274">shortform/src/remix/</text>
 <text x="904" y="456" font-family="DejaVu Sans Mono,Consolas,monospace" font-size="13" font-weight="700" text-anchor="end" fill="#12625c">JS</text>
 <path d="M24 502H916" stroke="#cedae0" stroke-dasharray="3 5"/>
 <rect x="24" y="522" width="342" height="56" rx="7" fill="#152f45" stroke="#152f45"/>
