@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node build-remix.mjs --shorts",
     "preview": "vite preview",
     "test": "node --test tests/unit/*.test.mjs && python3 -m unittest discover -s tests -p 'test_*.py'",
     "test:js": "node --test tests/unit/*.test.mjs",
@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@mediabunny/aac-encoder": "^1.61.3",
+    "@mediapipe/tasks-vision": "0.10.35",
     "mediabunny": "^1.61.3"
   },
   "devDependencies": {

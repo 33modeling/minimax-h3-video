@@ -1575,3 +1575,16 @@ captionControls = mountCaptionStyle(document.querySelector('.frame-tools'), {
   getSpec:parseJsonText, busy:()=>state.busy||Boolean(state.playing),
   apply:async config=>{ if (writeFields({caption_style:config}, {quiet:true})) { await analyze(); await saveCurrent(); } }
 });
+
+document.getElementById('openRemix').addEventListener('click',async event=>{
+  if(state.busy)return showDropNote(['진행 중인 내보내기가 끝난 뒤 여세요.'],'warn');
+  const button=event.currentTarget;
+  button.disabled=true;
+  try{
+    stopPlay();
+    const {openRemix}=await import('./remix/index.js');
+    const file=state.files.find(f=>f.type?.startsWith('video/')||/\.(mp4|mov|webm|mkv)$/i.test(f.name));
+    await openRemix({file,cues:jsonObj()?.captions});
+  }catch(error){showDropNote([error.message],'warn');}
+  finally{button.disabled=false;}
+});

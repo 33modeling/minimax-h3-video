@@ -108,9 +108,14 @@ export function drawFrame(ctx, plan, segs, k, get, scratch, scale = 1) {
   for (const s of segs) {
     if (k < s.k0 || k >= s.k1) continue;
     const d = get(s);
-    if (d && d.w > 0 && d.h > 0) drawSegment(ctx, s, d, scratch);
+    if (d && d.w > 0 && d.h > 0) {
+      if (plan.paint) plan.paint(ctx, s, d, t, plan.width);
+      else drawSegment(ctx, s, d, scratch);
+    }
   }
-  drawTitle(ctx, plan);
-  drawCaptions(ctx, plan, t);
+  if (!plan.paint) {
+    drawTitle(ctx, plan);
+    drawCaptions(ctx, plan, t);
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
