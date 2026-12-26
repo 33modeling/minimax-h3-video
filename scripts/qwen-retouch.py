@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import urllib.error
 import urllib.request
 import uuid
 import shutil
@@ -25,7 +26,9 @@ def edit(v):
     prefix='QWEN_IMAGE_QUANTIZED' if quantized else 'QWEN_IMAGE_TURBO' if turbo else 'QWEN_IMAGE'
     endpoint=os.environ.get(prefix+'_BASE_URL','http://127.0.0.1:8094' if quantized else 'http://127.0.0.1:8093' if turbo else 'http://127.0.0.1:8091').rstrip('/')
     model=os.environ.get(prefix+'_MODEL','abenzerps/Qwen-Image-2.1-Uncensored-Quantized' if quantized else 'Qwen/Qwen-Image-2.1-Turbo' if turbo else 'Qwen/Qwen-Image-2.1')
-    image=Path(v['input']);size=Image.open(image).size
+    image=Path(v['input'])
+    with Image.open(image) as original:
+        size=original.size
     boundary='qwen-'+uuid.uuid4().hex;parts=[]
     fields=dict(model=model,prompt=v['prompt'],size=f'{size[0]}x{size[1]}',response_format='b64_json',
                 seed=str(v.get('seed',0)),num_inference_steps=str(8 if turbo else v.get('steps',40)),true_cfg_scale='1' if turbo else '4')
@@ -55,7 +58,6 @@ def edit(v):
         temporary.replace(out)
         print(json.dumps(dict(model=model,width=size[0],height=size[1])))
     except Exception as error:
-        import urllib.error
         detail=error.read().decode(errors='replace')[:1500] if isinstance(error,urllib.error.HTTPError) else str(error)
         raise RuntimeError('로컬 Qwen Image Edit 요청 실패. 원본은 보존됩니다. '+type(error).__name__+': '+detail) from None
 
