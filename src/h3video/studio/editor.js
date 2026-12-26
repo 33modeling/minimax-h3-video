@@ -218,5 +218,9 @@ export function mountVideoStudio({api,full,toast,getConti}){
   const target=feature.target&&q(feature.target);
   if(target){for(let parent=target.parentElement;parent&&parent!==root;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;target.scrollIntoView({block:'center',behavior:'smooth'});target.focus({preventScroll:true});}
  }
- return {open,create,importConti,startRetouch,openFeature};
+ function contiResult(){
+  const current=clip(),selected=variant(current);
+  return selected?.url ? {url:selected.url,label:current.label} : null;
+ }
+ return {open,create,importConti,startRetouch,openFeature,contiResult};
 }

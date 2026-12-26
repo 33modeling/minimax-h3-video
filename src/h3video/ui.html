@@ -404,6 +404,16 @@ details.ai-box{margin-top:14px;border-top:1px solid var(--line);padding-top:10px
 </section>
 <section id="video-results" aria-label="만든 영상">
   <div class="feed-head"><h2>작업 및 결과</h2><span class="mut" id="feed-count"></span></div>
+  <section id="frame-return" class="card" aria-label="콘티에 영상 보내기" hidden>
+    <h3>콘티에 영상 보내기</h3>
+    <p data-frame-summary></p>
+    <label>만든 영상<select data-frame-output></select></label>
+    <label>또는 영상 파일 선택 · 최대 100MB<input type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
+    <video controls playsinline preload="metadata" hidden></video>
+    <label>받을 장면<select data-frame-scene></select></label>
+    <button type="button" class="btn main" disabled>선택한 장면에 보내기</button>
+    <span class="help" role="status"></span>
+  </section>
   <div class="feed" id="feed"></div>
 </section>
 </main>
@@ -1125,7 +1135,9 @@ $('#f').addEventListener('submit', async e => {
     }
     setMsg('보내는 중…');
     if (mode === 'story') {
+      const submittedJson = files.json[0].file;
       r = await api('/api/story', {method: 'POST', body: storyForm(false)});
+      contiTransfer?.track(r.id, submittedJson);
       toast(`장면 ${r.total}개 만들기를 시작했어요`, '보기', () => focusCard(r.id));
     } else {
       const fd = new FormData();
@@ -1275,6 +1287,7 @@ $('#aspect').addEventListener('change', () => LS.set('h3video.aspect', $('#aspec
 // ---------- 오른쪽: 작업 카드 ----------
 const cards = new Map();          // id → {el, sig}
 const opened = new Map();         // id → {cmd, set, err} 펼쳐 둔 것 (다시 그려도 유지)
+let contiTransfer, editorResult;
 let feedItems = [], feedAt = Date.now(), serverNow = Date.now() / 1000;
 let feedDisconnected=false;
 let nativeProgress=()=>({message:'상세 진척 확인 중',fraction:null});
@@ -1429,7 +1442,7 @@ window.addEventListener('h3:editor-state',event=>{const state=event.detail;if(st
 const feedGroups=[['working','진행 중 · 대기'],['complete','완료된 결과'],['unfinished','미완성 · 중지 · 실패']];
 const feedState=item=>['pending','queued','running','pausing'].includes(item.status)?'working':item.status==='completed'&&item.video_url?'complete':'unfinished';
 function renderFeed(data) {
-  feedItems=data.items;renderLiveControls();
+  feedItems=data.items;renderLiveControls();contiTransfer?.updateVideos();
   feedItems = data.items; feedAt = Date.now(); serverNow = data.now || Date.now() / 1000;
   const box = $('#feed'); const keep = new Set(data.items.map(x => x.id));
   $('#feed-count').textContent = data.items.length ? `${data.items.length}개` : '';
@@ -1646,6 +1659,8 @@ $('#recovery-form').onsubmit=async event=>{
  finally{recoverySaving=false;$('#recovery-form').querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=false);}
 };
 // Cross-site handoff uses a readiness handshake; no story is placed in a URL.
+const frameParams = new URLSearchParams(location.hash.slice(1));
+const frameTransferId = frameParams.get('from') === 'frame' && frameParams.get('transfer');
 const receivedImageTransfers=new Set();
 addEventListener('message',event=>{
  const trusted=event.origin===location.origin||event.origin==='https://frame-storyboard-33.glassytune4.chatgpt.site'||event.origin==='https://33modeling.pages.dev'||/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(event.origin);
@@ -1672,7 +1687,7 @@ addEventListener('message',event=>{
   }
   event.source.postMessage({type:'image-maker-received',transferId},event.origin);return;
  }
- if(event.data?.type!=='creative-conti-handoff')return;
+ if(frameTransferId || event.origin!==location.origin || event.data?.transferId || event.data?.type!=='creative-conti-handoff')return;
  const data=event.data.project;if(!data?.board?.scenes)return;
  setMode('story');addFiles('json',[new File([JSON.stringify(data)],'frame-storyboard.json',{type:'application/json'})]);toast('영상 콘티를 받았습니다. 장면을 확인하고 영상 만들기를 누르세요.');
 });
@@ -1704,10 +1719,30 @@ const promptHost=document.createElement('div');promptHost.id='promptLibrary';doc
 const promptsReady=import('./studio/prompt-library.js').then(({mountPromptLibrary,draftProject,mountDirections})=>{const controls=document.createElement('div');document.getElementById('recovery-prompt').closest('label').after(controls);mountDirections(controls,document.getElementById('recovery-prompt'));return mountPromptLibrary(promptHost,{theme:'auto',applyLabel:'영상 콘티로 불러오기',onReview:draft=>launchRemix(null,draftProject(draft)),onApply:async draft=>{currentBoard=draftProject(draft);setMode('story');addFiles('json',[new File([JSON.stringify(draftProject(draft))],'prompt-storyboard.json',{type:'application/json'})]);toast('장면 초안을 불러왔습니다. 장면을 확인한 뒤 영상 만들기를 누르세요.');}});}).catch(error=>toast('템플릿을 불러오지 못했습니다: '+error.message));
 Promise.all([import('./studio/editor.js?v=performance-20261103'),import('./studio/feature-hub.js')]).then(([{mountVideoStudio},{mountFeatureHub}])=>{
  const editor=mountVideoStudio({api,full,toast,getConti:()=>storyData?{project:{title:storyData.title,clips:storyData.clips.map(c=>({id:c.id,label:c.label,prompt:c.prompt,text:c.text,seconds:c.seconds,imageName:c.image}))},images:files.pages.map(it=>it.file)}:null});
+ editorResult=editor.contiResult;
  mountFeatureHub({host:document.getElementById('videoTaskHub'),startRetouch:editor.startRetouch,openFeature:editor.openFeature,onMode:next=>{setMode(next);document.querySelector('.maker').scrollIntoView({block:'start',behavior:'smooth'});document.querySelector(next==='story'?'[data-zone=json]':'#prompt')?.focus({preventScroll:true});},onAux:async kind=>{if(kind==='motion'){await motionReady;document.getElementById('openMotionStudio').click();}else {await promptsReady;const library=document.getElementById('promptLibrary');const details=library.shadowRoot?.querySelector('details');if(details)details.open=true;library.scrollIntoView({block:'start',behavior:'smooth'});library.shadowRoot?.querySelector('[data-search]')?.focus({preventScroll:true});}}});
 }).catch(error=>toast('영상 편집실을 불러오지 못했습니다: '+error.message));
 multiRefresh();
-if(window.opener)window.opener.postMessage({type:'video-maker-ready'},'*');
+if (window.opener && frameTransferId && location.origin !== 'null') {
+  import('./studio/conti-transfer.js').then(({connectConti}) => {
+    contiTransfer = connectConti({
+      transferId: frameTransferId, panel: $('#frame-return'), results: () => feedItems,
+      editorResult: () => editorResult?.(), full, toast,
+      load({story, images, json}) {
+        if (goBusy || multiSubmitting) throw Error('현재 요청을 마친 뒤 콘티를 다시 보내 주세요.');
+        const current = files.json[0]?.file?.name || (files.pages.length ? '그림 ' + files.pages.length + '장' : '');
+        if (current && !confirm('현재 입력한 ' + current + ' 대신 콘티 ' + story.clips.length + '개 장면을 넣을까요?')) throw Error('현재 입력을 유지했습니다.');
+        inputVersion++;
+        setMode('story');
+        clearZone('pages');
+        clearZone('json');
+        $('#s-ratio').value = '';
+        addFiles('json', [...images, json]);
+        $('#new-video').scrollIntoView({block:'start'});
+      }
+    });
+  }).catch(error => toast('콘티 연결을 열지 못했습니다. ' + error.message));
+} else if (window.opener) window.opener.postMessage({type:'video-maker-ready'},'*');
 </script><script type="module">
 // 짧은 글 → 자세한 영상 프롬프트(로컬 LLM 또는 복사·붙여넣기). 연결 설정은 같은 사이트의 다른 창작 앱과 함께 쓴다.
 import {mountPromptHelper,localAsk} from './studio/prompt-helper.js';

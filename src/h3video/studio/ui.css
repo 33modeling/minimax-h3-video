@@ -117,3 +117,13 @@ html{scroll-padding-top:calc(var(--studio-header-height) + 16px)}
 .cli-recipes article{padding:24px 0;border-top:1px solid var(--line);scroll-margin-top:24px}.cli-recipes h3{font-size:18px;line-height:1.7;margin:0 0 12px}.cli-recipes p{font-size:15px;line-height:1.9}.cli-recipes section{scroll-margin-top:24px}.cli-recipes table code{white-space:normal}
 
 .cli-recipes pre,.cli-recipes pre code{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.9;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere}
+
+#frame-return{display:grid;gap:12px;padding:18px;margin-bottom:16px;min-width:0}
+#frame-return :is(h3,p){margin:0;overflow-wrap:anywhere}
+#frame-return p{font-size:14px;color:var(--mut)}
+#frame-return label{min-width:0;display:grid;gap:5px;font-size:14px;font-weight:600}
+#frame-return :is(select,input){font-size:16px;min-width:0;max-width:100%;font-weight:400}
+#frame-return input::file-selector-button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+#frame-return video{min-width:0;width:100%;max-height:280px;background:#111;border-radius:8px}
+#frame-return button{justify-content:center;font-size:15px}
+#frame-return [role=status]:empty{display:none}
