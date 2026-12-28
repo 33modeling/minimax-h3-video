@@ -44,7 +44,7 @@ SIZES = (512, 576, 640, 704, 768)
 
 def served_html() -> bytes:
     """이 서버가 직접 준 화면이라는 표시: 화면은 같은 주소로 API 를 부른다 (허브 등 다른 곳에서 열면 '서버 주소'를 묻는다)."""
-    return HTML.replace('<html lang="ko">', '<html lang="ko" data-served="h3video">', 1).encode()
+    return HTML.replace('<html ', '<html data-served="h3video" ', 1).encode()
 
 
 def parse_seed(v) -> int:

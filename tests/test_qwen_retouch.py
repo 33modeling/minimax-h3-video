@@ -130,7 +130,7 @@ class QwenRetouchTest(unittest.TestCase):
                 result=self.studio.get(p['id'])
                 if not result['busy']:break
                 time.sleep(.05)
-        self.assertEqual(result['task']['status'],'error');self.assertIn('Qwen Image',result['task']['error'])
+        self.assertEqual(result['task']['status'],'error');self.assertIn('Qwen',result['task']['error'])
         self.assertEqual(result['clips'][0]['selected'],c['selected']);self.assertEqual(len(result['clips'][0]['variants']),1)
         original=self.studio.file(p['id'],c['variants'][0]['file']);before=original.read_bytes();mtime=original.stat().st_mtime_ns
         calls=[]

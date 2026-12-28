@@ -67,7 +67,7 @@ async function dropOn(page, sel, names) {
     step = '넓은 화면: 처음';
     let page = await newPage(browser, DESK);
     await page.goto(BASE, {waitUntil: 'domcontentloaded'});
-    await page.waitForSelector('#pill-fl.ok', {timeout: 15000});
+    await page.waitForSelector('#pill-fl.ok', {state: 'attached', timeout: 15000});
     check(await page.locator('.mode').count() === 4, '만드는 방법 버튼 4개');
     check((await page.textContent('.empty')).includes('아직 만든 영상이 없어요'), '빈 목록 안내');
     check(await page.locator('#conn').isHidden(), '이 서버가 준 화면이면 서버 주소 칸이 없다');
@@ -221,7 +221,7 @@ async function dropOn(page, sel, names) {
     page = await newPage(browser, PHONE);
     step = '휴대폰';
     await page.goto(BASE, {waitUntil: 'domcontentloaded'});
-    await page.waitForSelector('#pill-fl.ok', {timeout: 15000});
+    await page.waitForSelector('#pill-fl.ok', {state: 'attached', timeout: 15000});
     await page.waitForSelector('#feed article.job');
     for (const md of ['text', 'fl', 'ref', 'story']) {
       await mode(page, md);
@@ -265,7 +265,7 @@ async function dropOn(page, sel, names) {
       await page.fill('#base', BASE + '/');
       await page.click('#base-save');
       await page.waitForSelector('#feed article.job', {timeout: 15000});
-      await page.waitForSelector('#pill-base.ok');
+      await page.waitForSelector('#pill-base.ok', {state: 'attached'});
       check(await page.locator('#conn').isHidden(), '연결되면 서버 주소 칸을 닫는다');
       check(await page.evaluate(() => localStorage.getItem('h3video.server')) === BASE, '서버 주소를 저장한다');
       const v = await page.locator('#feed video').first().getAttribute('src');

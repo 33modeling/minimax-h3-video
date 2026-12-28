@@ -177,7 +177,10 @@ class VideoStudio:
     def view(self, project):
         result = copy.deepcopy(project)
         from .region_edit import profile_key
-        result['regionTimings'] = [row for key,row in project.get('regionTimings', {}).items()
+        timings = project.get('regionTimings') or {}
+        # A project saved back from this view carries the list form.
+        if isinstance(timings, list): timings = {profile_key(row['width'], row['height']): row for row in timings}
+        result['regionTimings'] = [row for key,row in timings.items()
                                    if key == profile_key(row['width'], row['height'])]
         def url(relative):
             return self.app.file_url(str(self.directory(project['id']) / relative)) if relative else None
