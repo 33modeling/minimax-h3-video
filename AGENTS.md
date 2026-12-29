@@ -46,3 +46,24 @@ npm run test:hyperframes     # PYTHONPATH=src python3 -m unittest discover -s te
 3. 커밋하고 push한 뒤 `git ls-remote origin HEAD`가 내 커밋과 같은지 확인했다.
 4. 보고에 바뀐 점, 실행한 명령과 결과, 하지 못한 확인을 적었다.
 <!-- repo-navigation:end -->
+
+<!-- local-model:begin -->
+## 로컬 모델에 맡겨 볼 일
+
+새 PC에서 Muse Glimmer 30B나 Qwen4-35B-A3B 같은 로컬 모델로 작업할 때 이 목록에서 고른다. 두 모델은 글과 이미지를 읽고 글만 쓴다. 이 저장소에서 돌려 본 기록은 아직 없으니(2026-12-29) 한 번에 한 가지만 맡기고, 위 규칙과 검사로 결과를 확인한다.
+
+- `src/h3video/studio/local-llm.js`로 로컬 모델을 연결해 `src/h3video/studio/prompt-helper.js`의 영상 요청문 작성 실행
+- `src/h3video/rewrite.py`의 출력 검사에서 빠진 항목과 길이 불일치를 `tests/test_rewrite.py`에 추가
+- `src/h3video/jobs.py`와 `src/h3video/recovery.py`의 끊긴 작업 처리를 `tests/test_recovery.py`로 점검
+- `shortform/src/ai/generate.js`의 `h3videoSize`와 `genShortEdge` 경계 값 시험 작성
+- `shortform/shorts/claude.py`의 `plan`을 로컬 모델 주소로 돌려 만든 JSON을 `shortform/shorts/spec.py`의 `check_spec`으로 검사
+- `src/h3video/cli.py`의 도움말과 `USAGE.md`의 선택 항목 대조
+- `docs/BUG-LEDGER.json`에서 증상이 비슷한 기록을 묶고 `docs/BUG-LEDGER.md`와 다른 곳 찾기
+- 영상 편집 화면 캡처에서 깨진 단추와 넘친 글자를 찾아 `src/h3video/studio/editor.css` 수정
+
+로컬 모델만으로 안 되는 일:
+
+- 여러 장의 GPU에서 영상·음성 생성
+- 만들어진 영상의 화질과 소리 확인
+- 실제 브라우저에서 편집과 재생 확인
+<!-- local-model:end -->
