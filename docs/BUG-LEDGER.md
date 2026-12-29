@@ -1,6 +1,6 @@
 # H3 버그·회귀 영구 기록
 
-[현황판 영구 기록 #1153](https://77model.pages.dev/bug-board/#item=1153)
+[현황판 영구 기록 #1153](https://33modeling.pages.dev/bug-board/#item=1153)
 
 현재 H3 작업 담당은 Codex다. CPU 태그를 GPU로 옮긴 회귀, 배포 중 폰트 유실, CSS·JS MIME 오지정 등 확인된 책임을 이 기록에 남긴다.
 
@@ -70,7 +70,7 @@
 - 상태: 수정·공개 UI 검증
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [1a0e7a8](https://github.com/33modeling/minimax-h3-video/commit/1a0e7a8604e1e3279d706e45ae22fb7e97be6816)
-- 현황판: [#1024](https://77model.pages.dev/bug-board/#item=1024)
+- 현황판: [#1024](https://33modeling.pages.dev/bug-board/#item=1024)
 - H3 정본 대신 CUT LAB에 게시
 - 발견 가능한 H3 메뉴 누락
 - H100 로컬 설치·운영 안내 누락
@@ -84,7 +84,7 @@
 - 상태: 시작 제어 흐름 수정·사용자 H100 성공 미확인
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [d1f8d4e](https://github.com/33modeling/minimax-h3-video/commit/d1f8d4e386efcce8a8365605697dafb126b438aa)
-- 현황판: [#1028](https://77model.pages.dev/bug-board/#item=1028)
+- 현황판: [#1028](https://33modeling.pages.dev/bug-board/#item=1028)
 - 근거 위치: tests/test_up_preflight.py; board:1028
 
 ### H3-003
@@ -95,7 +95,7 @@
 - 상태: 설치 조합 정정·사용자 H100 재확인 필요
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [98bfa4c](https://github.com/33modeling/minimax-h3-video/commit/98bfa4cf1d9fd9040551fcb0ca87e65d07b29492)
-- 현황판: [#1028](https://77model.pages.dev/bug-board/#item=1028)
+- 현황판: [#1028](https://33modeling.pages.dev/bug-board/#item=1028)
 - 근거 위치: 사용자 CUDA major mismatch 보고; constraints/h100-cu126-diffusers.txt
 
 ### H3-004
@@ -106,7 +106,7 @@
 - 상태: 기본 Diffusers·명시 SGLang으로 정정
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [98bfa4c](https://github.com/33modeling/minimax-h3-video/commit/98bfa4cf1d9fd9040551fcb0ca87e65d07b29492)
-- 현황판: [#1028](https://77model.pages.dev/bug-board/#item=1028)
+- 현황판: [#1028](https://33modeling.pages.dev/bug-board/#item=1028)
 - 근거 위치: scripts/cluster_env.sh; board:1028
 
 ### H3-005
@@ -117,7 +117,7 @@
 - 상태: 설정 보존 수정
 - 유입 확인 커밋: [98bfa4c](https://github.com/33modeling/minimax-h3-video/commit/98bfa4cf1d9fd9040551fcb0ca87e65d07b29492)
 - 수정·정정 커밋: [a4725f9](https://github.com/33modeling/minimax-h3-video/commit/a4725f9b6c94a051cbf1100374525cd6fc88279d)
-- 현황판: [#1028](https://77model.pages.dev/bug-board/#item=1028)
+- 현황판: [#1028](https://33modeling.pages.dev/bug-board/#item=1028)
 - 근거 위치: git diff a4725f9 -- scripts/web.sh; tests/test_up_preflight.py
 
 ### H3-006
@@ -128,7 +128,7 @@
 - 상태: Python 직접 실행·설정 읽기 안내 추가
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [cbad709](https://github.com/33modeling/minimax-h3-video/commit/cbad709a0217485305d9819fbb9056cdb1f77e09), [836a9ad](https://github.com/33modeling/minimax-h3-video/commit/836a9ad29e01b62fca0c1254580c719a64b22cc8)
-- 현황판: [#1024](https://77model.pages.dev/bug-board/#item=1024)
+- 현황판: [#1024](https://33modeling.pages.dev/bug-board/#item=1024)
 - 근거 위치: 사용자 h3video 실행 파일이 없다는 보고; 설치 가이드 cli-location
 
 ### H3-007
@@ -139,7 +139,7 @@
 - 상태: 실행 규칙 정정·실제 H100 성공 미확인
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [7137908](https://github.com/33modeling/minimax-h3-video/commit/7137908995a24469cf55a02579fbe6aff96daa98), [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
-- 현황판: [#1106](https://77model.pages.dev/bug-board/#item=1106)
+- 현황판: [#1106](https://33modeling.pages.dev/bug-board/#item=1106)
 - 당시 기본 REF=0으로 참고 요청이 연결 실패
 - 이후 사용자 요청대로 기본 실행과 --ref 실행을 구분
 - 현재 --ref는 양 서버 실행이며 기본 단독 실행은 의도된 규칙
@@ -153,7 +153,7 @@
 - 상태: 2+2 차단 수정·H100 OOM 해소 미측정
 - 유입 확인 커밋: [7137908](https://github.com/33modeling/minimax-h3-video/commit/7137908995a24469cf55a02579fbe6aff96daa98)
 - 수정·정정 커밋: [921af91](https://github.com/33modeling/minimax-h3-video/commit/921af9176d4762483a9fa856aebcebf278e5675b)
-- 현황판: [#1107](https://77model.pages.dev/bug-board/#item=1107)
+- 현황판: [#1107](https://33modeling.pages.dev/bug-board/#item=1107)
 - 2+2 배정 로직은 이전에도 --ref 실행에서 가능했음
 - 7137908은 양 서버 시작을 기본으로 바꿔 이 위험을 기본 실행에 노출한 커밋
 - 근거 위치: board:1107; tests/test_startup_resources.py
@@ -166,7 +166,7 @@
 - 상태: 이전 안내 정정
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [943eb70](https://github.com/33modeling/minimax-h3-video/commit/943eb709edbcfa38ccc3b4421aac69c300f95364), [35f9e69](https://github.com/33modeling/minimax-h3-video/commit/35f9e69734b54f94c0be2cd983c1105223d6666c)
-- 현황판: [#1107](https://77model.pages.dev/bug-board/#item=1107)
+- 현황판: [#1107](https://33modeling.pages.dev/bug-board/#item=1107)
 - 근거 위치: git diff 943eb70; board:1107
 
 ### H3-010
@@ -177,7 +177,7 @@
 - 상태: 빈 GPU 자동 배정으로 정정
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
-- 현황판: [#1107](https://77model.pages.dev/bug-board/#item=1107)
+- 현황판: [#1107](https://33modeling.pages.dev/bug-board/#item=1107)
 - 근거 위치: 사용자의 --ref 유무만으로 실행하라는 지시; tests/test_up_preflight.py
 
 ### H3-011
@@ -188,7 +188,7 @@
 - 상태: 가중치 분산 코드 수정·H100 전체 완주 미확인
 - 유입 확인 커밋: [4c33028](https://github.com/33modeling/minimax-h3-video/commit/4c33028663244e321a2e333a5252370663437260)
 - 수정·정정 커밋: [82a2bcc](https://github.com/33modeling/minimax-h3-video/commit/82a2bccec786adedb0da96d49ce830546dba7836)
-- 현황판: [#1149](https://77model.pages.dev/bug-board/#item=1149)
+- 현황판: [#1149](https://33modeling.pages.dev/bug-board/#item=1149)
 - 약 61.7GiB 가중치가 워커별로 상주
 - GPU 8장의 메모리를 하나로 합쳐 쓰는 방식이 아님
 - Meta 크기 계산은 실제 VRAM 최대 사용량 측정이 아님
@@ -203,7 +203,7 @@
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 확인한 수정 전 스냅샷: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
 - 수정·정정 커밋: [82a2bcc](https://github.com/33modeling/minimax-h3-video/commit/82a2bccec786adedb0da96d49ce830546dba7836)
-- 현황판: [#1149](https://77model.pages.dev/bug-board/#item=1149)
+- 현황판: [#1149](https://33modeling.pages.dev/bug-board/#item=1149)
 - 참고 이미지 기본 short edge 2048
 - 참고 영상은 출력 height/width와 별도 canvas 설정 사용
 - 근거 위치: docs/h100-oom-sharding-20261103.json; tests/test_placement.py
@@ -216,7 +216,7 @@
 - 상태: sharded CUDA OOM의 전체 재적재 제거
 - 유입 확인 커밋: [6da4947](https://github.com/33modeling/minimax-h3-video/commit/6da494775e6972df58f6753319cc7e99c7d0cc36)
 - 수정·정정 커밋: [82a2bcc](https://github.com/33modeling/minimax-h3-video/commit/82a2bccec786adedb0da96d49ce830546dba7836)
-- 현황판: [#1149](https://77model.pages.dev/bug-board/#item=1149)
+- 현황판: [#1149](https://33modeling.pages.dev/bug-board/#item=1149)
 - 재적재 코드 존재는 확인됨
 - 사용자 H100에서 재적재가 차지한 실제 최대 메모리는 미측정
 - 근거 위치: git history self.reload_engine(error); docs/h100-oom-sharding-20261103.json
@@ -229,7 +229,7 @@
 - 상태: 실제 작은 CUDA 모델 3종 통과·H100 전체 완주 미확인
 - 유입 확인 커밋: [82a2bcc](https://github.com/33modeling/minimax-h3-video/commit/82a2bccec786adedb0da96d49ce830546dba7836)
 - 수정·정정 커밋: [1d5fdf5](https://github.com/33modeling/minimax-h3-video/commit/1d5fdf59de5b37b11af123579bcbff1da94253db)
-- 현황판: [#1151](https://77model.pages.dev/bug-board/#item=1151)
+- 현황판: [#1151](https://33modeling.pages.dev/bug-board/#item=1151)
 - 사용자 오류: cuda:1 and cpu, 외부 호출 dserver.py:876
 - CPU packed-layout 배열의 고급 인덱스 대입과 CUDA 태그 충돌
 - 직전 71개 CPU 검사만으로 이 결함을 잡지 못함
@@ -243,7 +243,7 @@
 - 상태: 수정 배포·공개 MIME/해시·4폭 UI 검증
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [1f04b3a](https://github.com/33modeling/minimax-h3-video/commit/1f04b3a7e5862a38bc4a776b5ac8cfd68d6e279b)
-- 현황판: [#1145](https://77model.pages.dev/bug-board/#item=1145)
+- 현황판: [#1145](https://33modeling.pages.dev/bug-board/#item=1145)
 - 실패 배포 550de51d-eab8-41c9-bb36-13cb5a177101
 - 동일 자산 키의 메타데이터 재업로드만으로 복구되지 않음
 - 새 자산 키·올바른 MIME으로 8a087fda 배포
@@ -258,7 +258,7 @@
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 확인한 수정 전 스냅샷: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
 - 수정·정정 커밋: [5a7e937](https://github.com/33modeling/minimax-h3-video/commit/5a7e937b7506b0eb693b8d7f8e569e2a98ba3eee)
-- 현황판: [#1118](https://77model.pages.dev/bug-board/#item=1118)
+- 현황판: [#1118](https://33modeling.pages.dev/bug-board/#item=1118)
 - 근거 위치: docs/cli-audit-20261103.json:invalid-batch-size; tests/test_cli_workflows.py
 
 ### H3-017
@@ -270,7 +270,7 @@
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 확인한 수정 전 스냅샷: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
 - 수정·정정 커밋: [5a7e937](https://github.com/33modeling/minimax-h3-video/commit/5a7e937b7506b0eb693b8d7f8e569e2a98ba3eee)
-- 현황판: [#1119](https://77model.pages.dev/bug-board/#item=1119)
+- 현황판: [#1119](https://33modeling.pages.dev/bug-board/#item=1119)
 - 근거 위치: docs/cli-audit-20261103.json:audio-only-batch; tests/test_cli_workflows.py
 
 ### H3-018
@@ -282,7 +282,7 @@
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 확인한 수정 전 스냅샷: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
 - 수정·정정 커밋: [5a7e937](https://github.com/33modeling/minimax-h3-video/commit/5a7e937b7506b0eb693b8d7f8e569e2a98ba3eee)
-- 현황판: [#1120](https://77model.pages.dev/bug-board/#item=1120)
+- 현황판: [#1120](https://33modeling.pages.dev/bug-board/#item=1120)
 - 근거 위치: docs/cli-audit-20261103.json:mixed-batch-modes; tests/test_cli_workflows.py
 
 ### H3-019
@@ -294,7 +294,7 @@
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 확인한 수정 전 스냅샷: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
 - 수정·정정 커밋: [5a7e937](https://github.com/33modeling/minimax-h3-video/commit/5a7e937b7506b0eb693b8d7f8e569e2a98ba3eee)
-- 현황판: [#1121](https://77model.pages.dev/bug-board/#item=1121)
+- 현황판: [#1121](https://33modeling.pages.dev/bug-board/#item=1121)
 - 근거 위치: docs/cli-audit-20261103.json:zero-steps; tests/test_cli_workflows.py
 
 ### H3-020
@@ -306,7 +306,7 @@
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 확인한 수정 전 스냅샷: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
 - 수정·정정 커밋: [5a7e937](https://github.com/33modeling/minimax-h3-video/commit/5a7e937b7506b0eb693b8d7f8e569e2a98ba3eee)
-- 현황판: [#1122](https://77model.pages.dev/bug-board/#item=1122)
+- 현황판: [#1122](https://33modeling.pages.dev/bug-board/#item=1122)
 - 근거 위치: docs/cli-audit-20261103.json:ir-dry-run; tests/test_cli_workflows.py
 
 ### H3-021
@@ -318,7 +318,7 @@
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 확인한 수정 전 스냅샷: [3760b51](https://github.com/33modeling/minimax-h3-video/commit/3760b5191c7baa75ba91751827c440df8d52a956)
 - 수정·정정 커밋: [5a7e937](https://github.com/33modeling/minimax-h3-video/commit/5a7e937b7506b0eb693b8d7f8e569e2a98ba3eee)
-- 현황판: [#1123](https://77model.pages.dev/bug-board/#item=1123)
+- 현황판: [#1123](https://33modeling.pages.dev/bug-board/#item=1123)
 - 근거 위치: docs/cli-audit-20261103.json:empty-jobs-json; tests/test_cli_workflows.py
 
 ### H3-022
@@ -329,7 +329,7 @@
 - 상태: 정본 복원·로컬 처리 경로 검증
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [8b911e6](https://github.com/33modeling/minimax-h3-video/commit/8b911e66e84006e0f28c45cde109e6d04617a14c)
-- 현황판: [#1024](https://77model.pages.dev/bug-board/#item=1024)
+- 현황판: [#1024](https://33modeling.pages.dev/bug-board/#item=1024)
 - storyboard.js
 - ai-keys.js
 - handoff-store.js
@@ -343,7 +343,7 @@
 - 상태: 화면·기능 연결 검증
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [0f733fe](https://github.com/33modeling/minimax-h3-video/commit/0f733feeb43f04ae71906c3c51c56bece0b2a7bd), [92ee107](https://github.com/33modeling/minimax-h3-video/commit/92ee107782025b7365ae520c2784222e32135fb3)
-- 현황판: [#1024](https://77model.pages.dev/bug-board/#item=1024)
+- 현황판: [#1024](https://33modeling.pages.dev/bug-board/#item=1024)
 - 상단 작업 이동·기능 목록 접기·프로젝트 도구 묶음
 - 키보드 탭 및 입력 이름 9개
 - 분석 오류·파일 선택 접근성
@@ -359,7 +359,7 @@
 - 책임 근거: Codex가 유입시킨 오류·회귀가 대화 또는 실패 배포 기록으로 확인됨
 - 상태: 폰트 복원·4개 URL/해시·배포 차단 검사 검증
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
-- 현황판: [#1094](https://77model.pages.dev/bug-board/#item=1094)
+- 현황판: [#1094](https://33modeling.pages.dev/bug-board/#item=1094)
 - 검사와 업로더를 별도 셸 명령으로 실행해 실패 후 중단하지 못함
 - 실패 배포 321432a8
 - 누락 228584바이트
@@ -374,7 +374,7 @@
 - 상태: 검증 한계 기록·사용자 H100 완주 미확인
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [82a2bcc](https://github.com/33modeling/minimax-h3-video/commit/82a2bccec786adedb0da96d49ce830546dba7836), [1d5fdf5](https://github.com/33modeling/minimax-h3-video/commit/1d5fdf59de5b37b11af123579bcbff1da94253db)
-- 현황판: [#1149](https://77model.pages.dev/bug-board/#item=1149), [#1151](https://77model.pages.dev/bug-board/#item=1151)
+- 현황판: [#1149](https://33modeling.pages.dev/bug-board/#item=1149), [#1151](https://33modeling.pages.dev/bug-board/#item=1151)
 - 8GPU 배정과 메모리 해결을 구분하지 않은 안내
 - 71개 CPU 검사에 CUDA/CPU indexed assignment 재현이 빠짐
 - 실제 RTX 3050 작은 모델 검사와 H100 전체 모델 검증을 구분
@@ -388,7 +388,7 @@
 - 상태: 설명 정정·잘못된 훅 변경은 커밋하지 않음
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [1d5fdf5](https://github.com/33modeling/minimax-h3-video/commit/1d5fdf59de5b37b11af123579bcbff1da94253db)
-- 현황판: [#1151](https://77model.pages.dev/bug-board/#item=1151)
+- 현황판: [#1151](https://33modeling.pages.dev/bug-board/#item=1151)
 - 실제 Accelerate는 main device를 root 실행 장치로 설정함
 - 직접 원인은 준비 단계의 CPU 태그/CUDA 태그 충돌
 - 정정한 근거와 원인만 최종 코드에 반영
@@ -402,7 +402,7 @@
 - 상태: 기존 수정 이력 보존·이번 기록 작업에서 재시험하지 않음
 - 최초 유입 커밋: 미확정. 수정 커밋을 최초 유입으로 대신 적지 않는다.
 - 수정·정정 커밋: [018cf45](https://github.com/33modeling/minimax-h3-video/commit/018cf4580edec98859b4555aa4e189449a96bb20)
-- 현황판: [#41](https://77model.pages.dev/bug-board/#item=41)
+- 현황판: [#41](https://33modeling.pages.dev/bug-board/#item=41)
 - 근거 위치: board:41; git commit 018cf45
 
 ### H3-028
@@ -414,7 +414,7 @@
 - 책임 근거: Codex가 82a2bcc에서 순차 레이어 분산을 기본으로 변경했고 H100 속도·사용률을 검증하지 못함
 - 상태: 사용자 보고·구조 확인 / 실제 실행 경로와 H100 성능 미검증
 - 관련 커밋: [82a2bcc](https://github.com/33modeling/minimax-h3-video/commit/82a2bccec786adedb0da96d49ce830546dba7836)
-- 현황판: [#1167](https://77model.pages.dev/bug-board/#item=1167)
+- 현황판: [#1167](https://33modeling.pages.dev/bug-board/#item=1167)
 - 사용자 보고: 1080p 16초, 90분 초과, GPU 사용률 17%로 할당 종료
 - 현재 가중치 분산은 레이어를 순차 실행하며 한 요청에서 모든 GPU를 동시에 계산에 쓰지 않음
 - --ref의 다른 변형 서버는 단일 작업에서 대기할 수 있음
@@ -428,7 +428,7 @@
 
 **임의 진척률·출력 구간/원본 프레임 혼동과 연결 끊김 후 이전 진척 유지**
 
-- 현황판: [#1171](https://77model.pages.dev/bug-board/#item=1171)
+- 현황판: [#1171](https://33modeling.pages.dev/bug-board/#item=1171)
 - 확인한 문제: 프레임 작업에 고정 비율을 배정하고, 생성 구간의 진척을 평균 내 전체 완료율처럼 표시했다. 새 프로젝트·후처리·연결 끊김 상태도 명확히 구분하지 못했다.
 - 수정: 검증·저장된 프레임 수/전체 수, 현재 프레임, 실제 생성 계산 수/출력 구간, 단계 경과, 관측 기반 속도·단계 한정 예상 시간을 표시한다. 중지·재시도·연결 끊김·프로세스 중단은 별도 표시한다. 조립·검증 전 전체 완료를 표시하지 않는다.
 - 검증: 4프레임 실제 FFmpeg 처리·중지·저장본 재사용·오디오·FPS·원본 보존, CLI 회귀 82건, Chromium 320/390/820/1440폭 상태 전환. 초기 격리 작업트리 ASR 환경 경로 실패와 재검사 결과도 남겼다.
@@ -437,11 +437,11 @@
 
 ### H3-030
 
-Diffusers에서 `--mode speed`와 `--mode memory`가 동일한 실행으로 전달된다. 실제 serve.sh의 fake 실행으로 확인했다. [현황판 #1184](https://77model.pages.dev/bug-board/#item=1184). 최초 조사에서는 미수정이었다. 후속 코드에서 모드 전달과 endpoint별 지속 worker를 구현하고 검증했다. 실제 H100 전체 성능은 별도 미확인이다.
+Diffusers에서 `--mode speed`와 `--mode memory`가 동일한 실행으로 전달된다. 실제 serve.sh의 fake 실행으로 확인했다. [현황판 #1184](https://33modeling.pages.dev/bug-board/#item=1184). 최초 조사에서는 미수정이었다. 후속 코드에서 모드 전달과 endpoint별 지속 worker를 구현하고 검증했다. 실제 H100 전체 성능은 별도 미확인이다.
 
 ### H3-031
 
-영상 프레임 보정이 직렬이며, 프레임마다 재생성한 provider가 서버 선택 순서를 초기화한다. 실제 자식 프로세스 요청 A/A/A/A와 지속 provider 대조 A/B/C/D를 모의 API로 재현했다. [현황판 #1185](https://77model.pages.dev/bug-board/#item=1185). 최초 조사에서는 미수정이었다. 후속 코드에서 모드 전달과 endpoint별 지속 worker를 구현하고 검증했다. 실제 H100 전체 성능은 별도 미확인이다.
+영상 프레임 보정이 직렬이며, 프레임마다 재생성한 provider가 서버 선택 순서를 초기화한다. 실제 자식 프로세스 요청 A/A/A/A와 지속 provider 대조 A/B/C/D를 모의 API로 재현했다. [현황판 #1185](https://33modeling.pages.dev/bug-board/#item=1185). 최초 조사에서는 미수정이었다. 후속 코드에서 모드 전달과 endpoint별 지속 worker를 구현하고 검증했다. 실제 H100 전체 성능은 별도 미확인이다.
 
 [성능 원인 조사](PERFORMANCE-AUDIT-20261103.md) · [소스/대조 재현 원본](bug-ledger/evidence/performance-cause-20261103.json). 실제 H100 시간·속도 개선은 측정하지 않았다.
 
@@ -449,7 +449,7 @@ Diffusers에서 `--mode speed`와 `--mode memory`가 동일한 실행으로 전�
 
 Codex가 성능 publisher에서 H3 source 변수 이름을 허브 Git 변수로 덮어써 build.json의 소스 커밋을 잘못 기록했다. 원래 배포320a9a83의 영상 처리 코드·UI는96d3c47이며 source 표기는76e19b3였다. 명시적 H3_SOURCE와 원격 main 일치 검사를 추가하고 메타데이터 두 파일만 정정해59fdfdcf로 공개했다.
 
-[현황판 #1189](https://77model.pages.dev/bug-board/#item=1189) · [실패 원본](bug-ledger/evidence/performance-wrong-source-publication-20261103.json) · [정정·공개/실제 Arcade 검증](bug-ledger/evidence/performance-fix-publication-20261103.json). 공개15개 artifact 해시와 MIME, 실제 코드 source96d3c47을 확인했다. H100 전체 성능 검증은 별도 미완료다.
+[현황판 #1189](https://33modeling.pages.dev/bug-board/#item=1189) · [실패 원본](bug-ledger/evidence/performance-wrong-source-publication-20261103.json) · [정정·공개/실제 Arcade 검증](bug-ledger/evidence/performance-fix-publication-20261103.json). 공개15개 artifact 해시와 MIME, 실제 코드 source96d3c47을 확인했다. H100 전체 성능 검증은 별도 미완료다.
 
 ### H3-033
 
@@ -457,19 +457,19 @@ Codex가 성능 publisher에서 H3 source 변수 이름을 허브 Git 변수로 
 
 자동 오프로딩이 큰 텍스트 모델을 남긴 채 작은 VAE를 올릴 수 있는 반례를 실제 Diffusers 후크와 모의 예산으로 재현했다. 컴포넌트 전환 시 기존 가중치를 내리는 정책을 넣고 작은 실제 CUDA 모델의 출력 보존·CPU/GPU 이동과 CPU 회귀37건을 확인했다. 사용자 H100의 실제 오류 단계·소스 버전·이 결함과의 일치는 미확인이다.
 
-[현황판 #1190](https://77model.pages.dev/bug-board/#item=1190) · [재현 조건·검증·한계](bug-ledger/evidence/ref-conditioning-memory-20261103.json). 기존 OOM 사건1167은 doing으로 유지한다.
+[현황판 #1190](https://33modeling.pages.dev/bug-board/#item=1190) · [재현 조건·검증·한계](bug-ledger/evidence/ref-conditioning-memory-20261103.json). 기존 OOM 사건1167은 doing으로 유지한다.
 
 ### H3-034
 
 현재 소스의 실제 `_denoise_remote`를 CPU 합성 프레임·캡처 연결로 실행했다. 원본과 전처리 배열이 모두 요청에 남고 worker가 각 rank에 역직렬화한다. host RAM·직렬화 개선 대상이며 사용자 H100의 직접 OOM 원인으로 확정하지 않았다. 메타데이터 전송 대체의 호환성과 출력은 미검증이다.
 
-[현황판 #1208](https://77model.pages.dev/bug-board/#item=1208) · [추가 감사](ADDITIONAL-REF-AUDIT-20261104.md). 미수정·open.
+[현황판 #1208](https://33modeling.pages.dev/bug-board/#item=1208) · [추가 감사](ADDITIONAL-REF-AUDIT-20261104.md). 미수정·open.
 
 ### H3-035
 
 worker의 실제 요청 try/finally와 응답 문장을 추출해 모의 계산으로 대조했다. 일반 오류는 DONE 1회, OOM 오류는 cleanup/finally 후 다시 예외가 발생해 DONE 0회였다. stderr traceback은 남지만 부모 API로 구조화한 오류를 보내지 못한다. 전체 분산 worker 또는 H100 실험은 아니다.
 
-[현황판 #1209](https://77model.pages.dev/bug-board/#item=1209) · [재현 결과](bug-ledger/evidence/additional-ref-reproductions-20261104.json). 미수정·open.
+[현황판 #1209](https://33modeling.pages.dev/bug-board/#item=1209) · [재현 결과](bug-ledger/evidence/additional-ref-reproductions-20261104.json). 미수정·open.
 
 ### 후속 수정 · 2026-11-04
 
@@ -481,7 +481,7 @@ H3-034의 원본 픽셀 전송을 제거하고 H3-035의 오류 기록을 통신
 
 사용자의 command not found 보고에 Codex가 생성 명령과 서버 시작을 혼동하고, 실제 GPU 노드의 파일 존재를 확인하지 않은 채 기본 가상환경 경로를 반복 안내했다. 저장소 루트의 실행 파일 `h3video`를 추가해 `./h3video gen ...`으로 직접 실행하도록 수정했다. 환경 설정을 읽으면 이 저장소 경로가 PATH에 추가된다.
 
-[현황판 #1214](https://77model.pages.dev/bug-board/#item=1214) · [검증 원본](bug-ledger/evidence/cli-launcher-20261104.json). console 실행 파일 누락·다른 작업 폴더·한글/공백 인자·symlink·기존 VENV·cluster PATH 검사5건과 CLI82건 통과. 사용자 GPU 노드 적용·실제 생성은 미확인이다.
+[현황판 #1214](https://33modeling.pages.dev/bug-board/#item=1214) · [검증 원본](bug-ledger/evidence/cli-launcher-20261104.json). console 실행 파일 누락·다른 작업 폴더·한글/공백 인자·symlink·기존 VENV·cluster PATH 검사5건과 CLI82건 통과. 사용자 GPU 노드 적용·실제 생성은 미확인이다.
 
 ## 보존 방식
 
