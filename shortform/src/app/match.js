@@ -48,6 +48,16 @@ export function matchFiles(spec, files) {
   return { spec: next, roles, missing, unused };
 }
 
+// 만들 재료(영상이나 AI 장면 글)가 없을 때 무엇을 더 넣으면 되는지 알려 준다. 재료가 있으면 빈 글.
+export function needText(spec, files) {
+  if (spec.prompt || spec.scenes || spec.base || (spec.sources || []).length) return '';
+  const kinds = new Set(files.map(kindOf));
+  const have = [kinds.has('image') && '그림', kinds.has('audio') && '음악'].filter(Boolean).join('과 ');
+  if (!have) return '영상을 넣으면 바로 만들 수 있어요. 처음이면 위에서 "예시로 해 보기"나 "아이디어로 기획"을 골라 보세요.';
+  const more = kinds.has('image') ? ' 그림으로 만들려면 1번 칸에 이야기 JSON이나 장면 글(prompt)이 있는 작업 JSON을 넣어 주세요.' : '';
+  return `${have}만으로는 만들 수 없어요. 2번 칸에 영상을 하나 이상 넣어 주세요.${more}`;
+}
+
 // 이름(경로일 수도 있음)으로 File 찾기
 export function fileFor(files, path) {
   if (!path) return null;

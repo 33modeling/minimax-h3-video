@@ -6,12 +6,12 @@ import {exportCover,COVER_SIZES} from './render/cover-export.js';
 import './style.css';
 import {mountPromptLibrary,draftProject} from '../../src/h3video/studio/prompt-library.js';
 import {listProjects,saveDraft,saveScene,saveOutput,loadProject,restorePrevious} from './app/recovery.js';
-import { checkSpec, normalizeSpec, composeInputs, baseName, aiScenes, schema, SFX, SFX_VOLUME } from './core/spec.js';
+import { checkSpec, NO_MATERIAL, normalizeSpec, composeInputs, baseName, aiScenes, schema, SFX, SFX_VOLUME } from './core/spec.js';
 import { planTimeline, describePlan, TEMPLATE_KO } from './core/plan.js';
 import { plan as claudePlan } from './core/claude.js';
 import { isOpenAIModel, OPENAI_MODELS } from './core/openai-client.js';
 import { keyStore } from '../../src/h3video/studio/ai-keys.js';
-import { matchFiles, fileFor, outputName, kindOf } from './app/match.js';
+import { matchFiles, needText, fileFor, outputName, kindOf } from './app/match.js';
 import { isStory, storyToSpec } from './core/story.js';
 import { EXAMPLE_JOB, EXAMPLES } from './app/example.js';
 import { StatusView, notifyDone, fmtSec, STATE_KO } from './app/status.js';
@@ -61,6 +61,7 @@ let captionControls = {refresh(){}};
 let sfxControls = { refresh() {} };
 let keepScrub = false;
 let showJoin = false;
+let typing = null; // JSON 칸에 적고 아직 작업에 넣지 않은 글이 있으면 그 타이머
 const sfxUrl = (id) => new URL(`sfx/${id}.mp3`, document.baseURI).href;
 const sfxFiles = new Map(); // 효과음 id → File
 async function loadSfx(spec) {
@@ -91,7 +92,7 @@ const state = {
 
 let recoveryId=LS.get('shorts.recovery.current')||crypto.randomUUID(),recoveryReady=false,recoveryWrites=Promise.resolve();
 LS.set('shorts.recovery.current',recoveryId);
-async function saveCurrent(){if(!recoveryReady||!state.jsonText.trim())return;const draft={id:recoveryId,jsonText:state.jsonText,files:[...state.files],paused:Boolean(state.paused)};recoveryWrites=recoveryWrites.then(()=>saveDraft(draft)).catch(()=>{el.recoveryMessage.textContent='기기 저장 공간을 확인해 주세요. 현재 작업은 유지하며 결과를 내려받을 수 있습니다.';});await recoveryWrites;await refreshLibrary();}
+async function saveCurrent(){if(!recoveryReady||!(state.jsonText.trim()||state.files.length))return;const draft={id:recoveryId,jsonText:state.jsonText,files:[...state.files],paused:Boolean(state.paused)};recoveryWrites=recoveryWrites.then(()=>saveDraft(draft)).catch(()=>{el.recoveryMessage.textContent='기기 저장 공간을 확인해 주세요. 현재 작업은 유지하며 결과를 내려받을 수 있습니다.';});await recoveryWrites;await refreshLibrary();}
 async function refreshLibrary(){try{const rows=await listProjects();el.recoveryLibrary.replaceChildren(new Option('저장한 영상 작업', ''),...rows.map(row=>new Option(row.title+(row.paused?' · 일시중지':''),row.id)));el.recoveryLibrary.value=recoveryId;}catch{}}
 async function restoreSaved(saved){if(!saved)return;recoveryId=saved.id;LS.set('shorts.recovery.current',recoveryId);state.files=saved.files.filter(Boolean);slotFiles.media=[...state.files];slotFiles.image=[];slotFiles.refs=[];state.generated=saved.generated;state.paused=saved.paused;setJsonText(saved.jsonText,'저장한 작업');el.resultBox.hidden=true;el.resultEmpty.hidden=false;if(saved.output){if(state.resultUrl)URL.revokeObjectURL(state.resultUrl);state.resultUrl=URL.createObjectURL(saved.output);el.resultVideo.src=state.resultUrl;el.downloadLink.href=state.resultUrl;el.downloadLink.download=saved.output.name;el.downloadLink.textContent='저장한 영상 내려받기';el.resultBox.hidden=false;el.resultEmpty.hidden=true;uploadPanel.videoReady({blob:saved.output,name:saved.output.name||''});}el.recoveryMessage.textContent=`저장본을 열었습니다. 완료한 AI 장면 ${state.generated.size}개를 재사용합니다.`;await analyze();}
 const pctx = el.preview.getContext('2d', { alpha: false });
@@ -194,8 +195,9 @@ function chipEl({ file = null, name, role = '', meta = '', cls = 'idle', slot, k
 
 function roleOf(f, match) {
   if (story.src && story.unused.has(f.name)) return { role: '쓰지 않음 · 맞는 쪽이 없어요', cls: 'idle' };
-  if (!match) return { role: state.jsonText.trim() ? '' : 'JSON을 넣으면 쓰일 곳이 정해져요', cls: 'idle' };
+  if (!match) return { role: '', cls: 'idle' };
   const r = match.roles[baseName(f.name)];
+  if (!r && !state.jsonText.trim()) return { role: 'JSON을 넣으면 쓰일 곳이 정해져요', cls: 'idle' };
   if (!r && slotFiles.refs.includes(f)) return { role: '쓰지 않음 · AI 장면(prompt)을 만들 때 참고로 써요', cls: 'idle' };
   return r ? { role: r, cls: 'ok' } : { role: '쓰지 않음', cls: 'idle' };
 }
@@ -342,6 +344,8 @@ function parseJsonText() {
 }
 
 function setJsonText(text, name) {
+  clearTimeout(typing);
+  typing = null;
   state.jsonText = text;
   el.jsonText.value = text;
   if (name != null) state.jsonLabel = name;
@@ -349,6 +353,7 @@ function setJsonText(text, name) {
 
 // 화면 설정 하나를 JSON 에 써 넣는다(value 가 undefined 면 지움).
 function writeFields(changes, { quiet = false } = {}) {
+  applyTyped();
   let obj;
   try {
     obj = parseJsonText();
@@ -444,15 +449,18 @@ function sizePreview(W, H) {
 }
 
 async function analyze() {
-  await saveCurrent();
+  if (typing) return applyTyped();
+  // 저장이 끝나기를 기다리지 않는다. 기다리면 설정을 잇달아 바꿀 때 앞의 확인이 뒤의 것 몫까지 끝내 버려 미리보기가 엉뚱한 때로 간다.
+  saveCurrent();
   const my = ++seq;
   clearPlan();
   el.failBox.hidden = true;
-  if (!state.jsonText.trim()) {
+  if (story.src && !state.jsonText.trim()) {
     renderSlots(null);
-    setMessages([{ level: 'info', text: story.src ? '이야기 JSON을 바꾸지 못했어요. 위 안내를 보세요.' : '작업 JSON이 있어야 만들 수 있어요. 파일을 놓거나, 위에서 "예시로 해 보기"·"아이디어로 기획"을 골라 보세요.' }]);
+    setMessages([{ level: 'info', text: '이야기 JSON을 바꾸지 못했어요. 위 안내를 보세요.' }]);
     return;
   }
+  // 작업 JSON 이 없으면 빈 명세로 본다: 넣은 영상을 차례로 이어 붙이고, 음악은 배경음으로 쓴다.
   let raw;
   try {
     raw = parseJsonText();
@@ -470,7 +478,7 @@ async function analyze() {
   renderSlots(match);
   const { errors, warnings } = checkSpec(match.spec);
   if (errors.length) {
-    setMessages(errors.map((text) => ({ level: 'error', text })));
+    setMessages(errors.map((text) => (text === NO_MATERIAL ? { level: 'info', text: needText(match.spec, state.files) } : { level: 'error', text })));
     return;
   }
   const n = normalizeSpec(match.spec);
@@ -722,6 +730,7 @@ function restoreTitleLater() {
 }
 
 async function make() {
+  if (typing) await applyTyped();
   let job = state.job;
   if (!job || state.busy) return;
   stopPlay();
@@ -912,16 +921,21 @@ async function loadJsonFile(f) {
 }
 el.importFile.addEventListener('change', () => loadJsonFile(el.importFile.files[0]));
 
-let typing = null;
-el.jsonText.addEventListener('input', () => {
+// JSON 칸에 적은 글을 작업에 넣는다. 손을 멈추고 0.4초 뒤에 부르고, 그 전에 설정을 바꾸거나 만들기를 누르면 바로 불러 적은 글이 사라지지 않게 한다.
+function applyTyped() {
+  if (!typing) return undefined;
   clearTimeout(typing);
-  typing = setTimeout(() => {
-    if (takeStory(el.jsonText.value, '직접 입력')) return analyze();
+  typing = null;
+  if (!takeStory(el.jsonText.value, '직접 입력')) {
     state.jsonText = el.jsonText.value;
     const prev = state.jsonLabel;
     state.jsonLabel = !state.jsonText.trim() ? '' : !prev || prev === '직접 입력' || prev.endsWith('(고침)') ? prev || '직접 입력' : `${prev} (고침)`;
-    analyze();
-  }, 400);
+  }
+  return analyze();
+}
+el.jsonText.addEventListener('input', () => {
+  clearTimeout(typing);
+  typing = setTimeout(applyTyped, 400);
 });
 
 // 파일 칸: 1 작업 JSON, 2 내 영상·그림·음악(이름으로 JSON 과 짝), 3 첫 장면 그림(JSON image), 4 참고 자료(JSON sources).
@@ -941,6 +955,7 @@ function putFiles(slot, files) {
 }
 const sourceName = (m) => (typeof m === 'string' ? m : m && m.path);
 function jsonObj() {
+  applyTyped();
   try {
     return parseJsonText();
   } catch {
@@ -1563,6 +1578,8 @@ const enginePick = (async () => {
 recoveryBoot=(async()=>{try{const saved=await loadProject(recoveryId);recoveryReady=true;if(saved)await restoreSaved(saved);else await analyze();await refreshLibrary();}catch{recoveryReady=true;await analyze();}})();
 
 recoveryBoot.finally(()=>{if(location.hash==='#from=frame'&&window.opener)window.opener.postMessage({type:'shorts-ready'},location.origin);});
+// 다른 앱에서 넘겨받을 때 지금 작업을 보관하고 새로 시작할지: 작업 JSON 이 있거나 이미 영상을 만들었으면 그렇다
+const hasJob=()=>!!state.jsonText.trim()||(state.files.length>0&&!el.resultBox.hidden);
 // 받아쓰기 작업실의 '숏폼 자막으로 보내기': 같은 출처 localStorage 로 받은 구간을 새 작업의 captions 로(지금 작업은 작업 목록에 보관)
 async function takeCaptionHandoff(){
   let raw=null;
@@ -1572,7 +1589,7 @@ async function takeCaptionHandoff(){
   let got;
   try{got=fromTranscript(JSON.parse(raw));}catch(e){showDropNote(`받아쓰기에서 넘긴 자막을 읽지 못했어요: ${e.message}`,'error');return;}
   if(state.busy){showDropNote('만드는 중이라 자막을 넣지 못했어요. 끝난 뒤 받아쓰기 작업실에서 다시 보내 주세요.','warn');return;}
-  const kept=!!state.jsonText.trim();
+  const kept=hasJob();
   if(kept)await startNewJob();
   const r=putCaptions(got,`받아쓰기 「${got.title||'제목 없음'}」`);
   await analyze();
@@ -1583,7 +1600,7 @@ async function takeCaptionHandoff(){
 if(location.hash===CAPTION_HANDOFF_HASH)recoveryBoot.then(takeCaptionHandoff);
 // 이미 열린 숏폼 탭에서 주소만 #from=asr·#from=video 로 바뀐 경우(새로 읽지 않음)
 addEventListener('hashchange',()=>{if(location.hash===CAPTION_HANDOFF_HASH)recoveryBoot.then(takeCaptionHandoff);if(location.hash===VIDEO_HANDOFF_HASH)recoveryBoot.then(takeVideoHandoff);});
-// 영상 만들기의 '숏폼으로 보내기': 같은 출처 IndexedDB 로 받은 영상을 '내 영상' 칸에. 작업 JSON 이 있으면 새 작업으로(지금 작업은 작업 목록에 보관),
+// 영상 만들기의 '숏폼으로 보내기': 같은 출처 IndexedDB 로 받은 영상을 '내 영상' 칸에. 작업 JSON 이나 이미 만든 영상이 있으면 새 작업으로(지금 작업은 작업 목록에 보관),
 // JSON 없이 파일만 있으면 지우지 않고 그 옆에 더한다.
 async function takeVideoHandoff(){
   history.replaceState(null,'',location.pathname+location.search);
@@ -1592,7 +1609,7 @@ async function takeVideoHandoff(){
   let got;
   try{got=checkVideoHandoff(record);}catch(e){showDropNote(e.message,'warn');el.filesPanel.scrollIntoView({block:'start'});return;}
   if(state.busy){showDropNote('만드는 중이라 영상을 넣지 못했어요. 끝난 뒤 영상 만들기에서 다시 보내 주세요.','warn');return;}
-  const kept=!!state.jsonText.trim(),added=!kept&&state.files.length>0;
+  const kept=hasJob(),added=!kept&&state.files.length>0;
   if(kept)await startNewJob();
   await takeDrop([got.file],'media');
   showDropNote([`영상 만들기에서 「${got.title||got.file.name}」 영상을 받아 ‘내 영상’ 칸에 넣었어요`,kept?'앞 작업은 작업 목록에 보관했어요':added?'전에 넣어 둔 파일은 그대로 두었어요':''],'info');

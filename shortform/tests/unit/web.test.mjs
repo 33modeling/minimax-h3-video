@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { matchFiles, outputName, kindOf } from '../../src/app/match.js';
+import { matchFiles, needText, outputName, kindOf } from '../../src/app/match.js';
 import { SYSTEM_PROMPT, apiSchema, buildRequest, parseReply, plan, headers } from '../../src/core/claude.js';
 import { sglangBody, genShortEdge, normProgress, mediaKind } from '../../src/ai/generate.js';
-import { aiScenes } from '../../src/core/spec.js';
+import { aiScenes, checkSpec, NO_MATERIAL } from '../../src/core/spec.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const f = (name, type = '') => ({ name, type });
@@ -30,6 +30,19 @@ test('파일 맞추기: 배경음이 이미 있으면 남는 음악은 쓰지 �
   assert.equal(matchFiles({ base: 'b.mp4' }, [f('b.mp4'), f('ref.png')]).spec.sources, undefined);
   assert.equal(kindOf(f('x.M4A')), 'audio');
   assert.equal(outputName({ output: 'dir/out.mp4' }, 'webm'), 'out.webm');
+});
+
+test('작업 JSON 없이: 영상만 있으면 그대로 만들 수 있고, 없으면 더 필요한 것을 알려 준다', () => {
+  const need = (...files) => needText(matchFiles({}, files).spec, files);
+  const m = matchFiles({}, [f('a.mp4'), f('b.mov'), f('song.mp3')]);
+  assert.deepEqual([m.spec.sources, m.spec.bgm, checkSpec(m.spec).errors], [['a.mp4', 'b.mov'], 'song.mp3', []]);
+  assert.equal(need(f('a.mp4'), f('song.mp3')), '');
+  assert.deepEqual(checkSpec({}).errors, [NO_MATERIAL]);
+  assert.match(need(), /^영상을 넣으면 바로 만들 수 있어요/);
+  assert.match(need(f('song.mp3')), /^음악만으로는 만들 수 없어요\. 2번 칸에 영상을 하나 이상 넣어 주세요\.$/);
+  assert.match(need(f('p.png')), /^그림만으로는 만들 수 없어요.*이야기 JSON.*prompt/);
+  assert.match(need(f('p.png'), f('song.mp3')), /^그림과 음악만으로는/);
+  assert.equal(needText({ prompt: '고양이' }, []), '');
 });
 
 test('Claude: 시스템 프롬프트·도구 스키마가 CLI(shorts/claude.py)와 같다', () => {

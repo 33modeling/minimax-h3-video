@@ -91,6 +91,8 @@ try {
       el.dispatchEvent(new Event('change', { bubbles: true }));
     });
     assert.deepEqual((await json()).sfx, [{ sound: 'impact-heavy-hard', at: 2.5, volume: 1 }]);
+    const order = await page.evaluate(() => ['intro', 'filesPanel', 'settingsPanel', 'sfxPanel', 'recoveryPanel'].map((id) => document.getElementById(id).getBoundingClientRect().top));
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), '효과음 칸이 제자리(모양·화질 다음)에 없음');
     step(`시각·크기 고치기와 빼기 @${width}`);
     await page.locator('#sfxPanel').screenshot({ path: join(OUT, `sfx-${width}.png`) });
     const box = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('#sfxPanel button, #sfxPanel select')].filter((n) => n.offsetParent && n.getBoundingClientRect().height < 43).length }));

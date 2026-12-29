@@ -698,8 +698,12 @@ const scenarios = {
     const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.click('#dropZone .drop-text')]);
     check(fc.isMultiple(), 'drop: 놓는 칸을 눌러도 여러 파일 고르기 창이 안 뜸');
     await page.click('#chipsJson .chip-x');
-    await page.waitForTimeout(300);
-    check((await chips(page, 'chipsJson')).length === 0 && (await page.locator('#makeBtn').isDisabled()) && /작업 JSON이 있어야/.test(await page.locator('#messages').innerText()), 'drop: 1번 칸 × 로 JSON 이 안 비워짐');
+    await page.waitForFunction(() => /클립 1/.test(document.querySelector('#chipsMedia li[data-name="base.mp4"]').innerText), null, { timeout: 10000 }).catch(() => {});
+    await waitReady(page, 'drop-no-json');
+    check((await chips(page, 'chipsJson')).length === 0 && /base\.mp4 클립 1/.test((await chips(page, 'chipsMedia')).join()), 'drop: JSON 을 빼면 남은 영상으로 만들 수 있어야 함');
+    for (const n of ['base.mp4', 'src1.mp4', 'src2.mp4']) await page.click(`#chipsMedia li[data-name="${n}"] .chip-x`);
+    await page.waitForTimeout(500);
+    check((await page.locator('#makeBtn').isDisabled()) && /그림과 음악만으로는 만들 수 없어요/.test(await page.locator('#messages').innerText()), 'drop: 영상이 없을 때 더 필요한 것을 안 알림');
     await done();
 
     // AI 명세: 이름 없는 첫 그림 → 3번 칸(JSON image), 영상 → 4번 칸(JSON sources), 음악 → 2번 칸(배경음)

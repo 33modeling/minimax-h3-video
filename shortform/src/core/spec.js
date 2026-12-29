@@ -235,6 +235,8 @@ function makeScene(prompt, sources, image, duration, seed) {
   return { prompt, sources: refs, image: image || null, duration, seed, task };
 }
 
+export const NO_MATERIAL = '만들 재료가 없습니다: prompt(AI 생성) 또는 base·sources(소스 영상) 중 하나는 있어야 합니다. 소스 영상은 두 번째 파일로 넘겨도 됩니다';
+
 // 의미 검사(스키마를 통과한 뒤). 반환: { errors, warnings }
 export function checkSpec(spec) {
   const errors = validateSchema(spec);
@@ -243,7 +245,7 @@ export function checkSpec(spec) {
   const usesAi = !!(spec.prompt || spec.scenes);
   if (spec.prompt && spec.scenes) errors.push('prompt 와 scenes 는 함께 쓸 수 없습니다. 장면이 여러 개면 scenes 만 쓰세요');
   if (!usesAi && !spec.base && !(spec.sources && spec.sources.length)) {
-    errors.push('만들 재료가 없습니다: prompt(AI 생성) 또는 base·sources(소스 영상) 중 하나는 있어야 합니다. 소스 영상은 두 번째 파일로 넘겨도 됩니다');
+    errors.push(NO_MATERIAL);
   }
   if (spec.resolution) {
     const r = parseSize(spec.resolution);
