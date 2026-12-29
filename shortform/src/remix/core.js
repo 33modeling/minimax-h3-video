@@ -39,13 +39,17 @@ export function slice(rows, a, b) {
 
 export function captions(rows) {
   let t = 0;
-  return rows
-    .map((r) => {
-      const start = t;
-      t = ms(t + r.end - r.start);
-      return { start, end: t, text: r.text.trim() };
-    })
-    .filter((c) => c.text);
+  const out = [];
+  for (const r of rows) {
+    const start = t;
+    t = ms(t + r.end - r.start);
+    const text = r.text.trim(),
+      prev = out.at(-1);
+    // 조용한 곳을 빼서 나뉜 한 줄은 자막 하나로 이어 보인다.
+    if (r.cont && prev && prev.text === text && prev.end === start) prev.end = t;
+    else if (text) out.push({ start, end: t, text });
+  }
+  return out;
 }
 export function srt(rows) {
   return captions(rows)

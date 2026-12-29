@@ -5,6 +5,7 @@ import { clock, compose, highlights, hooks, lengthOf, transcript, srt, makePlan 
 import { parseBoard } from './vision.js';
 import { transitions, follow, review } from './analyse.js';
 import { painter, encode } from './render.js';
+import { LEVELS, QUIET_DEFAULTS, measure, soundRegions, silentSpans, cutRows, savedSeconds } from './quiet.js';
 
 const esc = (s) =>
   String(s ?? '').replace(
@@ -78,7 +79,9 @@ export async function openRemix({ file: source, cues: initial = [], board, visio
     stop = () => {},
     closing = false,
     scanDone = false,
-    page = 0;
+    page = 0,
+    envelope = null,
+    quiet = { ...QUIET_DEFAULTS };
   const take = () => variants[selected];
   const edited = () => compose(rows, take());
   const enable = () => {
@@ -251,6 +254,17 @@ export async function openRemix({ file: source, cues: initial = [], board, visio
     original.currentTime = t;
     original.scrollIntoView({ block: 'nearest' });
   }
+  const quietSpans = () => silentSpans(soundRegions(envelope, quiet.threshold), rows, quiet);
+  function quietCard() {
+    const spans = envelope ? quietSpans() : [];
+    const saved = savedSeconds(rows, spans);
+    const field = (key, label, min, max, step) =>
+      `<label>${label}<input type="number" data-quiet="${key}" min="${min}" max="${max}" step="${step}" value="${quiet[key]}"></label>`;
+    return `<div class="card"><strong>말 없는 구간 빼기</strong><small>말 사이의 조용한 곳을 찾아 영상과 소리를 함께 잘라 냅니다. 배경 음악이 깔린 영상에서는 찾지 못할 수 있습니다.</small>
+      ${envelope ? `<div class="grid"><label>소리 기준<select data-quiet="threshold">${Object.entries(LEVELS).map(([v, t]) => `<option value="${v}" ${Number(v) === quiet.threshold ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${field('minSilence', '이보다 길면 빼기(초)', 0.1, 10, 0.1)}${field('padding', '말 앞뒤로 남길 시간(초)', 0, 2, 0.05)}</div>
+      <p data-quiet-result>${spans.length ? `조용한 곳 ${spans.length}군데 · ${saved.toFixed(1)}초가 줄어 ${(lengthOf(rows) - saved).toFixed(1)}초가 됩니다.` : '뺄 만한 조용한 곳이 없습니다.'}</p>
+      <div class="line">${btn('quietCut', '찾은 곳 빼기', !spans.length || lengthOf(rows) - saved < 0.1)}</div>` : `<div class="line">${btn('quiet', '조용한 곳 찾기')}</div>`}</div>`;
+  }
   const guide =
     '장면마다 인물과 장소, 한 가지 동작, 카메라 움직임, 끝 자세를 적으세요. 다음 장면은 그 자세에서 시작하세요.';
   function render() {
@@ -291,6 +305,7 @@ export async function openRemix({ file: source, cues: initial = [], board, visio
       panel.innerHTML = `<h3>대본 순서대로 편집 · ${lengthOf(rows).toFixed(1)}초</h3>
         <p>옮기거나 삭제하면 영상과 소리도 함께 바뀝니다. 글자 수정은 자막에만 반영됩니다. 대사가 없는 구간도 분할할 수 있습니다.</p>
         <div class="line">${btn('undo', '실행 취소', !undo.length)}${btn('prev', '이전', !page)}<time>${page + 1} / ${Math.ceil(rows.length / 20)}</time>${btn('next', '다음', (page + 1) * 20 >= rows.length)}</div>
+        ${quietCard()}
         ${rows
           .slice(page * 20, page * 20 + 20)
           .map((r, k) => {
@@ -398,6 +413,7 @@ export async function openRemix({ file: source, cues: initial = [], board, visio
     mode = 'auto';
     scanDone = false;
     page = 0;
+    envelope = null;
     setRows(transcript(cues, 0, m.info.duration), false);
     render();
     if (m.info.duration <= 600 && tab === 0) {
@@ -413,7 +429,12 @@ export async function openRemix({ file: source, cues: initial = [], board, visio
       const i = Number(el.dataset.text);
       undo.push(rows);
       if (undo.length > 30) undo.shift();
-      rows = rows.map((r, j) => (i === j ? { ...r, text: el.value } : r));
+      // 조용한 곳을 빼서 나뉜 토막은 자막 하나이므로 함께 고친다.
+      const old = rows[i].text;
+      let last = i;
+      while (rows[last + 1]?.cont && rows[last + 1].text === old) last++;
+      rows = rows.map((r, j) => (j >= i && j <= last ? { ...r, text: el.value } : r));
+      if (last > i) all('[data-text]').forEach((n) => +n.dataset.text > i && +n.dataset.text <= last && (n.value = el.value));
       resetHooks();
       enable();
       q('[data-act=undo]').disabled = false;
@@ -436,6 +457,16 @@ export async function openRemix({ file: source, cues: initial = [], board, visio
       card.querySelector('[data-act^="seek"]').disabled =
         !media || !(row.start >= 0 && row.start < media.info.duration);
       return;
+    }
+    if (el.dataset.quiet) {
+      const value = Number(el.value),
+        key = el.dataset.quiet;
+      if (key === 'threshold' || (el.value !== '' && value >= Number(el.min) && value <= Number(el.max))) quiet[key] = value;
+      else status(`${el.min}초에서 ${el.max}초 사이로 적어 주세요.`);
+      const top = q('section').scrollTop;
+      render();
+      q('section').scrollTop = top;
+      return q(`[data-quiet=${key}]`).focus();
     }
     const next = el.files?.[0];
     if (!next) return;
@@ -497,6 +528,21 @@ export async function openRemix({ file: source, cues: initial = [], board, visio
         render();
         status(`장면 전환 ${cuts.length}회 반영`);
       });
+    if (act === 'quiet')
+      return task(async (signal) => {
+        envelope = await measure(media, signal, status);
+        render();
+        status('소리 크기를 쟀습니다. 기준을 바꾸면 결과가 바로 달라집니다.');
+      });
+    if (act === 'quietCut') {
+      const spans = quietSpans(),
+        before = lengthOf(rows);
+      const next = cutRows(rows, spans);
+      if (!next.length) return status('남는 구간이 없습니다. 기준을 바꿔 주세요.');
+      page = 0;
+      setRows(next);
+      status(`${spans.length}군데를 빼서 ${(before - lengthOf(rows)).toFixed(1)}초 줄었습니다. 실행 취소로 되돌릴 수 있습니다.`);
+    }
     if (act === 'track')
       return task(async (signal) => {
         if (lengthOf(rows) > 600) throw Error('분석할 구간을 10분 이내로 선택하세요.');

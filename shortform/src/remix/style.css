@@ -135,6 +135,10 @@ textarea {
 label:not(.file) > * {
   margin-top: 5px;
 }
+label > select {
+  display: block;
+  width: 100%;
+}
 .file {
   position: relative;
   color: #eff7f5;

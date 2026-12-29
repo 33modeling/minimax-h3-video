@@ -8,6 +8,7 @@ CLI(`shorts/`)는 파이썬 표준 라이브러리만 쓰고, 영상 합성에�
 | mediabunny | 1.61.3 | MPL-2.0 | 영상 읽기(디먹싱)·디코딩·MP4/WebM 쓰기(WebCodecs) | https://github.com/Vanilagy/mediabunny |
 | @mediabunny/aac-encoder | 1.61.3 | MPL-2.0 (패키지) + 안에 든 FFmpeg libavcodec 은 LGPL-2.1 이상 | 브라우저에 AAC 인코더가 없을 때(리눅스 크롬 등) AAC 소리 인코딩 | https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder |
 | FFmpeg (libavcodec AAC 인코더, WASM 빌드) | aac-encoder 에 포함 | LGPL-2.1-or-later | 위 aac-encoder 내부 | https://ffmpeg.org/ · https://github.com/FFmpeg/FFmpeg |
+| FableCut 소리 구간 계산(`silence.js`·`ducking.js` 일부) | 76a514d | MIT | 숏츠 편집실의 말 없는 구간 빼기(`src/remix/quiet.js`) | https://github.com/ronak-create/FableCut |
 
 ## 고지 사항
 
@@ -19,3 +20,29 @@ CLI(`shorts/`)는 파이썬 표준 라이브러리만 쓰고, 영상 합성에�
   브라우저에 AAC 인코더가 없을 때만 동적으로 불러옵니다. 사용자는 이 파일을 같은 인터페이스의 다른 빌드로 바꿔 끼울 수 있습니다.
   FFmpeg 소스와 빌드 방법은 aac-encoder 의 README("Building") 와 https://ffmpeg.org/download.html 에 있습니다.
 - 다른 런타임 의존성은 없습니다. 개발용 도구(vite, playwright-core)는 배포물에 들어가지 않습니다.
+
+## FableCut 라이선스 전문
+
+```text
+MIT License
+
+Copyright (c) 2026 ronak-create
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

@@ -47,6 +47,13 @@ npm run test:hyperframes     # PYTHONPATH=src python3 -m unittest discover -s te
 4. 보고에 바뀐 점, 실행한 명령과 결과, 하지 못한 확인을 적었다.
 <!-- repo-navigation:end -->
 
+## 함께 묶은 오픈 소스
+
+- 말 없는 구간 빼기: FableCut(https://github.com/ronak-create/FableCut, 커밋 `76a514d`, MIT)의 `silence.js`·`ducking.js` 가운데 소리 크기 재기와 조용한 구간 계산만 `shortform/src/remix/quiet.js`로 옮겼다. 라이선스 전문은 `shortform/THIRD_PARTY_NOTICES.md`에 있다.
+  - 화면은 `shortform/src/remix/index.js`의 `quietCard`(숏츠 편집실 > 대본 편집)이다. `/shorts/`와 `/video-maker/`가 같은 편집실을 함께 쓰므로 고치면 둘 다 다시 빌드한다.
+  - 한 줄이 여러 토막으로 나뉘면 뒤 토막에 `cont`가 붙고 `core.js`의 `captions`가 자막 하나로 합친다. `cont`를 지우면 SRT에 같은 자막이 되풀이된다.
+  - 검사: `cd shortform && npm run test:js && npm run build && node tests/e2e/quiet.mjs`(서버 없이 크롬과 ffmpeg로 저장한 영상의 길이와 무음까지 확인한다).
+
 <!-- local-model:begin -->
 ## 로컬 모델에 맡겨 볼 일
 
