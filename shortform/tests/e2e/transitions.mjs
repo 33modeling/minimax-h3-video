@@ -29,14 +29,39 @@ const NOGL = () => {
     return /webgl/.test(type) ? null : get.call(this, type, ...rest);
   };
 };
+// 그래픽 메모리가 모자랄 때처럼 WebGL 버퍼만 절반 크기로 만든다
+const SMALL = () => {
+  const asked = new WeakMap();
+  const get = HTMLCanvasElement.prototype.getContext;
+  for (const side of ['width', 'height']) {
+    const real = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, side);
+    Object.defineProperty(HTMLCanvasElement.prototype, side, {
+      configurable: true,
+      get() {
+        return asked.get(this)?.[side] ?? real.get.call(this);
+      },
+      set(v) {
+        const mine = asked.get(this);
+        if (mine) mine[side] = v;
+        real.set.call(this, mine ? v / 2 : v);
+      },
+    });
+  }
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    if (/webgl/.test(type) && !asked.has(this)) asked.set(this, {});
+    return get.call(this, type, ...rest);
+  };
+};
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome-stable', headless: true, args: ['--no-sandbox', '--mute-audio', '--enable-unsafe-swiftshader'] });
 const W = 360;
 const H = 640;
 try {
-  for (const [width, gl] of [[1280, true], [390, true], [1280, false]]) {
+  for (const [width, gl] of [[1280, true], [390, true], [1280, false], [1280, 'small']]) {
+    const what = gl === 'small' ? '작은 버퍼' : gl ? '있음' : '없음';
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     await ctx.addInitScript(() => localStorage.setItem('shorts.tourSeen.v1', '1'));
     if (!gl) await ctx.addInitScript(NOGL);
+    if (gl === 'small') await ctx.addInitScript(SMALL);
     await ctx.route('**/*', async (route) => {
       const u = new URL(route.request().url());
       if (u.origin !== HOST) {
@@ -78,7 +103,7 @@ try {
     await page.selectOption('#setTransition', 'fade');
     await page.selectOption('#setTransitionSeconds', '1');
     const seen = [];
-    for (const x of gl ? TRANSITIONS : TRANSITIONS.slice(0, 1)) {
+    for (const x of gl === true ? TRANSITIONS : TRANSITIONS.slice(0, 1)) {
       await page.selectOption('#setTransition', x.id);
       await page.waitForFunction((id) => JSON.parse(document.querySelector('#jsonText').value).transition === id, x.id);
       await page.waitForTimeout(500);
@@ -88,17 +113,17 @@ try {
       assert.ok(r < 0.999 || b > 0.02, `${x.id}: 앞 장면만 보임`);
       assert.ok(b < 0.999 || r > 0.02 || x.id === 'fade-black', `${x.id}: 뒤 장면만 보임 ${r} ${b}`);
       seen.push(`${x.id} ${r.toFixed(2)}/${b.toFixed(2)}`);
-      if (width === 1280 && gl) await page.locator('#preview').screenshot({ path: join(OUT, `preview-${x.id}.png`) });
+      if (width === 1280 && gl === true) await page.locator('#preview').screenshot({ path: join(OUT, `preview-${x.id}.png`) });
     }
     assert.match(await page.textContent('#transitionNote'), /1곳에 넣어요/);
-    step(`미리보기 ${seen.length}개 · WebGL ${gl ? '있음' : '없음'} @${width} · ${seen.join(', ')}`);
+    step(`미리보기 ${seen.length}개 · WebGL ${what} @${width} · ${seen.join(', ')}`);
     await page.locator('#settingsPanel').screenshot({ path: join(OUT, `settings-${width}.png`) });
     const box = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, small: ['setTransition', 'setTransitionSeconds'].filter((id) => document.getElementById(id).getBoundingClientRect().height < document.getElementById('setResolution').getBoundingClientRect().height - 1) }));
     assert.ok(box.over <= 0, `가로 넘침 ${box.over}`);
     assert.deepEqual(box.small, []);
 
     // 만든 파일에서 프레임을 뽑아 본다. 닦기는 가운데에서 왼쪽이 파랑, 오른쪽이 빨강이다.
-    for (const id of gl ? ['wipe', 'cube'] : ['wipe']) {
+    for (const id of gl === true ? ['wipe', 'cube'] : ['wipe']) {
       await page.selectOption('#setTransition', id);
       await page.waitForTimeout(500);
       await ready();
@@ -106,7 +131,7 @@ try {
       await page.click('#makeBtn');
       await page.waitForFunction(() => !document.querySelector('#resultBox').hidden, null, { timeout: 120000 });
       const bytes = await page.evaluate(async () => [...new Uint8Array(await (await fetch(document.querySelector('#downloadLink').href)).arrayBuffer())]);
-      const made = join(OUT, `made-${id}-${width}${gl ? '' : '-nogl'}`);
+      const made = join(OUT, `made-${id}-${width}${gl === true ? '' : `-${gl || 'nogl'}`}`);
       writeFileSync(made, Buffer.from(bytes));
       const raw = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', made, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e9 });
       const size = W * H * 3;
@@ -126,7 +151,7 @@ try {
         assert.ok(at(48, 320)[0] > 150 && at(48, 320)[2] < 80, `오른쪽 ${at(48, 320)}`);
       }
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', made, '-vf', "select='between(n,36,59)*not(mod(n-36,4))',scale=120:-1,tile=6x1", '-frames:v', '1', `${made}.png`]);
-      step(`만든 영상의 프레임 확인 · ${id} · WebGL ${gl ? '있음' : '없음'} @${width}`);
+      step(`만든 영상의 프레임 확인 · ${id} · WebGL ${what} @${width}`);
     }
     await page.selectOption('#setTransition', 'cut');
     await page.waitForTimeout(400);

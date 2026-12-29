@@ -62,7 +62,8 @@ function shade(id, from, to, progress) {
   }
   if (!programs.has(id)) programs.set(id, build(gl, BY_ID.get(id).code));
   const p = programs.get(id);
-  gl.viewport(0, 0, canvas.width, canvas.height);
+  // 그래픽 메모리가 모자라면 크롬이 캔버스보다 작은 버퍼를 준다. 버퍼 크기에 맞춰야 그림의 한쪽만 크게 나오지 않는다.
+  gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
   gl.useProgram(p.program);
   [from, to].forEach((image, unit) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
