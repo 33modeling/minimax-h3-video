@@ -60,10 +60,15 @@ try {
     assert.equal(await page.locator('.sfx-row').count(), 14);
     await page.click('[data-sound="whoosh-fast-soft"] .sfx-play');
     assert.match((await page.evaluate(() => window.played))[0], /\/shorts\/sfx\/whoosh-fast-soft\.mp3$/);
+    // 앞 소리가 나기 전에 다른 소리를 누르면 앞 소리만 그친다. 재생하지 못했다는 말이 나오면 안 된다.
+    await page.evaluate(() => ['whoosh-fast-soft', 'swish-medium', 'move-spin'].forEach((id) => document.querySelector(`[data-sound="${id}"] .sfx-play`).click()));
+    await page.waitForTimeout(600);
+    assert.equal(await page.textContent('.sfx-note'), '');
     await page.selectOption('.sfx-group', '긴장과 강조');
     await page.fill('.sfx-time', '1.5');
     await page.click('[data-sound="impact-heavy-hard"] .sfx-add');
     await page.waitForFunction(() => document.querySelectorAll('.sfx-placed li').length === 1);
+    assert.match(await page.textContent('.sfx-note'), /1\.5초에 ‘쿵, 짧게’ 소리를 넣었습니다/);
     assert.deepEqual((await json()).sfx, [{ sound: 'impact-heavy-hard', at: 1.5, volume: 0.6 }]);
     step(`들어 보고 넣기 @${width}`);
 

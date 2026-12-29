@@ -58,7 +58,8 @@ export function activeAt(segs, k) {
 
 // 세그먼트 안에서 프레임 k 가 가리키는 원본 시각(초)
 export function srcTime(seg, k, fps) {
-  const last = Math.max(0, seg.t1 - seg.t0 - 1 / fps); // 전환 동안에는 구간의 첫 화면·마지막 화면에 멈춘다
+  // 전환 동안에는 구간의 첫 화면·마지막 화면에 멈춘다. 마지막 화면은 전환이 없을 때 컷 바로 앞에 나오는 프레임이다.
+  const last = Math.max(0, (Math.ceil(seg.t1 * fps - 1e-6) - 1) / fps - seg.t0);
   return Math.max(0, seg.src + Math.min(last, Math.max(0, k / fps - seg.t0)));
 }
 

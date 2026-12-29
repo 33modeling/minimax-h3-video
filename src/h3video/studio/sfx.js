@@ -7,7 +7,8 @@ export function mountSfx(host,{sounds,url,items,commit,now,length=()=>0,busy=()=
  note.setAttribute('role','status');placed.setAttribute('aria-label','넣은 효과음');
  host.classList.add('sfx-box');host.replaceChildren(make('div',{className:'sfx-fields'},make('label',{},'종류',group),make('label',{},'넣을 시각(초)',time),here),list,note,placed);
  let audio=null;
- const listen=(id,volume=.6)=>{audio?.pause();audio=new Audio(url(id));audio.volume=Math.min(1,Math.max(0,volume));audio.play().catch(()=>{note.textContent='소리를 재생하지 못했습니다.';});};
+ // 다음 소리를 누르면 앞 소리의 play()가 중단 오류를 낸다. 지금 듣는 소리의 오류만 알린다.
+ const listen=(id,volume=.6)=>{audio?.pause();const mine=audio=new Audio(url(id));mine.volume=Math.min(1,Math.max(0,volume));mine.play().catch(()=>{if(audio===mine)note.textContent='소리를 재생하지 못했습니다.';});};
  const round=v=>Math.round(Math.min(600,Math.max(0,Number(v)||0))*100)/100;
  const change=async next=>{if(busy()){note.textContent='재생과 만들기를 멈춘 뒤 바꾸세요.';refresh();return false;}next.sort((a,b)=>a.at-b.at);const done=await commit(next);refresh();return done!==false;};
  async function add(id){const rows=items();if(rows.length>=SFX_LIMIT){note.textContent=`효과음은 ${SFX_LIMIT}개까지 넣을 수 있습니다.`;return;}const at=round(time.value);if(await change([...rows,{sound:id,at,volume:.6}])){listen(id);note.textContent=`${at}초에 ‘${byId.get(id).name}’ 소리를 넣었습니다.`+(length()&&at>=length()?' 영상보다 뒤라 들리지 않습니다.':'');}}

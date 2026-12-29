@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { checkSpec, normalizeSpec, schema } from '../../src/core/spec.js';
 import { planTimeline } from '../../src/core/plan.js';
 import { prepareSegments, srcTime } from '../../src/render/draw.js';
+import { makePlan } from '../../src/remix/core.js';
 import { TRANSITIONS } from '../../src/render/transitions-data.js';
 
 const info = (duration) => ({ duration, width: 1280, height: 720, hasAudio: false });
@@ -44,6 +45,17 @@ test('몽타주: 컷 앞뒤로 반씩, 영상 길이는 그대로', () => {
   assert.equal(srcTime(segs[1], 45, 30), 0);
   assert.equal(srcTime(segs[1], 75, 30), 0.5);
   assert.equal(prepareSegments(plan, { joins: false }).joins.length, 0);
+});
+
+test('프레임 사이에 걸친 컷에서도 컷 직전 화면이 되풀이되지 않는다', () => {
+  // 말 없는 구간을 빼면 컷이 프레임 경계에 딱 맞지 않는다
+  const plan = makePlan([{ start: 0.95, end: 3.367 }, { start: 4.733, end: 6.7 }, { start: 7.417, end: 9 }], { width: 360, height: 640, hasAudio: false });
+  for (const s of prepareSegments(plan))
+    for (let k = s.k0 + 1; k < s.k1; k++) {
+      const step = srcTime(s, k, plan.fps) - srcTime(s, k - 1, plan.fps);
+      assert.ok(Math.abs(step - 1 / plan.fps) < 1e-9, `${k}번째 프레임이 ${step.toFixed(4)}초만 나아감`);
+      assert.ok(srcTime(s, k, plan.fps) < s.src + s.t1 - s.t0);
+    }
 });
 
 test('짧은 클립에서는 전환끼리 겹치지 않는다', () => {
