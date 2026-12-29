@@ -168,6 +168,15 @@
         <p class="hint">기본은 720×1280·30fps예요. 컴퓨터가 느리면 해상도를 올리지 마세요(1080 이상은 오래 걸려요).</p>
       </section>
 
+      <section class="panel" id="sfxPanel" aria-labelledby="sfx-h">
+        <h2 id="sfx-h" class="sec-title">효과음 <small>골라서 원하는 시각에 넣어요</small></h2>
+        <details class="fold-sfx">
+          <summary>효과음 95개 열기</summary>
+          <p class="hint">시각은 소리가 가장 크게 닿는 순간이에요. 자막이 뜨거나 장면이 바뀌는 때에 맞추세요. 모두 상업 영상에도 쓸 수 있는 CC0 소리예요. <a href="./sfx/LICENSE.txt" target="_blank">출처</a></p>
+          <div id="sfxBox"></div>
+        </details>
+      </section>
+
       <details class="panel fold" id="aiPanel">
         <summary><span class="panel-title">AI 서버 연결</span> <small>글(prompt)로 장면을 만들 때 · 내 GPU 서버</small></summary>
         <div class="fold-body">
@@ -351,7 +360,7 @@
       <li><b>zip이 안 열림</b> — 암호가 걸렸거나 아주 큰(4GB 넘는) zip은 못 열어요. 풀어서 파일들을 넣으세요.</li>
     </ul>
   </dialog>
-  <footer class="foot">MP4 인코딩: mediabunny(MPL-2.0) · WebCodecs. 라이선스는 저장소의 THIRD_PARTY_NOTICES.md에 있습니다.</footer>
+  <footer class="foot">MP4 인코딩: mediabunny(MPL-2.0) · WebCodecs. 효과음: sfx-kit·uisfx(CC0). 라이선스는 저장소의 THIRD_PARTY_NOTICES.md에 있습니다.</footer>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

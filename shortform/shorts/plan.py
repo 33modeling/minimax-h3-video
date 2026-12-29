@@ -4,6 +4,8 @@ from __future__ import annotations
 import math
 import re
 
+from .spec import SFX
+
 FPS = 30  # 기본 출력 fps (spec fps 로 바꿈)
 # 출력 품질: CLI 는 x264 crf, 웹은 픽셀·프레임당 비트(bpp)로 비트레이트를 정한다.
 QUALITY = {"low": {"crf": 28, "bpp": 0.05}, "medium": {"crf": 23, "bpp": 0.08}, "high": {"crf": 18, "bpp": 0.13}}
@@ -291,6 +293,17 @@ def plan_timeline(spec: dict, inputs: dict) -> dict:
                     audio.append({"kind": "clip", "index": s["index"], "t0": s["t0"], "t1": s["t1"], "src": s["src"], "gain": ov, "loop": False})
     if inputs.get("bgm") and spec["bgm_volume"] > 0:
         audio.append({"kind": "bgm", "index": 0, "t0": 0, "t1": T, "src": 0, "gain": spec["bgm_volume"], "loop": True})
+    # 효과음의 at 은 소리가 가장 세게 닿는 순간이다. 그만큼 앞에서 틀기 시작한다.
+    for i, x in enumerate(spec.get("sfx") or []):
+        s = SFX[x["sound"]]
+        start = r3(x["at"] - s["sync"])
+        src = r3(max(0, -start))
+        t0 = r3(max(0, start))
+        t1 = r3(min(T, t0 + s["duration"] - src))
+        if x["at"] >= T or t1 <= t0:
+            warnings.append(f"sfx[{i}]: ‘{s['name']}’ 효과음의 시각이 영상보다 뒤라 넣지 않습니다")
+        elif x["volume"] > 0:
+            audio.append({"kind": "sfx", "index": i, "sound": x["sound"], "t0": t0, "t1": t1, "src": src, "gain": x["volume"], "loop": False})
     style = text_style(W, H, template)
     style["caption"] = caption_style(style["caption"], W, H, spec.get("caption_style", {}))
     captions = [dict(c, lines=layout_caption(c["text"], W, style["caption"])) for c in time_captions(spec.get("captions") or [], T)]

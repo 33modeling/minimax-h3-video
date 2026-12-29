@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,11 +43,31 @@ function hubShared() {
   };
 }
 
+// 효과음 mp3 는 영상 편집실과 같은 폴더의 것을 dist/sfx/ 로 내보낸다.
+const SFX = resolve(HERE, '../src/h3video/studio/sfx');
+function soundEffects() {
+  return {
+    name: 'sound-effects',
+    configureServer(server) {
+      server.middlewares.use('/sfx/', (req, res, next) => {
+        const file = join(SFX, normalize(decodeURIComponent((req.url || '').split('?')[0])));
+        if (!file.startsWith(SFX) || !/\.(mp3|txt)$/.test(file) || !existsSync(file)) return next();
+        res.setHeader('Content-Type', file.endsWith('.mp3') ? 'audio/mpeg' : 'text/plain; charset=utf-8');
+        res.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const name of readdirSync(SFX))
+        if (/\.(mp3|txt)$/.test(name)) this.emitFile({ type: 'asset', fileName: `sfx/${name}`, source: readFileSync(join(SFX, name)) });
+    },
+  };
+}
+
 // 허브(/shorts/) 아래에 그대로 얹을 수 있게 자산 경로를 상대 경로로 둔다.
 // 소스맵은 만들지 않는다(허브에는 빌드 결과만 올라가고, 비공개 소스가 드러나면 안 된다).
 export default defineConfig({
   base: './',
-  plugins: [hubShared()],
+  plugins: [hubShared(), soundEffects()],
   build: {
     target: 'es2022',
     sourcemap: false,

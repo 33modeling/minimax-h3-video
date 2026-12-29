@@ -8,6 +8,8 @@ CLI(`shorts/`)는 파이썬 표준 라이브러리만 쓰고, 영상 합성에�
 | mediabunny | 1.61.3 | MPL-2.0 | 영상 읽기(디먹싱)·디코딩·MP4/WebM 쓰기(WebCodecs) | https://github.com/Vanilagy/mediabunny |
 | @mediabunny/aac-encoder | 1.61.3 | MPL-2.0 (패키지) + 안에 든 FFmpeg libavcodec 은 LGPL-2.1 이상 | 브라우저에 AAC 인코더가 없을 때(리눅스 크롬 등) AAC 소리 인코딩 | https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder |
 | FFmpeg (libavcodec AAC 인코더, WASM 빌드) | aac-encoder 에 포함 | LGPL-2.1-or-later | 위 aac-encoder 내부 | https://ffmpeg.org/ · https://github.com/FFmpeg/FFmpeg |
+| sfx-kit | 커밋 92780e7 | CC0-1.0 | 효과음 mp3 | https://github.com/wyzowl/sfx-kit |
+| uisfx (arcade 묶음의 소리) | 0.4.0 | 소리 CC0-1.0, 코드 MIT(코드는 쓰지 않음) | 효과음 mp3 | https://www.npmjs.com/package/uisfx |
 | FableCut 소리 구간 계산(`silence.js`·`ducking.js` 일부) | 76a514d | MIT | 숏츠 편집실의 말 없는 구간 빼기(`src/remix/quiet.js`) | https://github.com/ronak-create/FableCut |
 
 ## 고지 사항

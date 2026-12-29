@@ -239,6 +239,42 @@
         ],
         "template": "montage"
       }
+    },
+    {
+      "name": "sfx",
+      "spec": {
+        "base": "base.mp4",
+        "sources": [
+          "land.mp4"
+        ],
+        "template": "cutaway",
+        "bgm": "bgm.m4a",
+        "sfx": [
+          {
+            "sound": "whoosh-fast-hard",
+            "at": 0.05
+          },
+          {
+            "sound": "whoosh-slow-soft",
+            "at": 2.345,
+            "volume": 0.35
+          },
+          {
+            "sound": "game-level-up",
+            "at": 7.7,
+            "volume": 1
+          },
+          {
+            "sound": "pop-small-in",
+            "at": 3,
+            "volume": 0
+          },
+          {
+            "sound": "props-doorbell",
+            "at": 30
+          }
+        ]
+      }
     }
   ]
 }

@@ -9,6 +9,8 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
+from .spec import SFX_DIR
+
 BLUR_DIV = 16
 # scripts/setup.sh 가 레포 안에만 받아 두는 도구(.tools/bin·.tools/fonts). env.sh 를 안 켜도 여기를 먼저 본다.
 ROOT = Path(__file__).resolve().parent.parent
@@ -204,6 +206,8 @@ def build_command(plan: dict, paths: dict, out: str, workdir: str, font: str | N
     for j, a in enumerate(plan["audio"]):
         if a["kind"] == "bgm":
             ii = add_input(src_path("bgm", 0), None, T, loop=True)
+        elif a["kind"] == "sfx":
+            ii = add_input(SFX_DIR / f"{a['sound']}.mp3", a["src"], a["t1"] - a["t0"])
         else:
             ii = add_input(src_path(a["kind"], a["index"]), a["src"], a["t1"] - a["t0"])
         delay = int(round(a["t0"] * 1000))

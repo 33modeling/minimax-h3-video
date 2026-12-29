@@ -54,6 +54,12 @@ npm run test:hyperframes     # PYTHONPATH=src python3 -m unittest discover -s te
   - 한 줄이 여러 토막으로 나뉘면 뒤 토막에 `cont`가 붙고 `core.js`의 `captions`가 자막 하나로 합친다. `cont`를 지우면 SRT에 같은 자막이 되풀이된다.
   - 검사: `cd shortform && npm run test:js && npm run build && node tests/e2e/quiet.mjs`(서버 없이 크롬과 ffmpeg로 저장한 영상의 길이와 무음까지 확인한다).
 
+- 효과음 95개: sfx-kit(https://github.com/wyzowl/sfx-kit, 커밋 `92780e7`, CC0)과 uisfx 0.4.0(https://www.npmjs.com/package/uisfx)의 arcade 묶음 소리. mp3와 목록은 `src/h3video/studio/sfx/`에 한 벌만 두고 `/shorts/`와 `/video-maker/`, 파이썬 렌더러가 함께 쓴다.
+  - 화면은 `src/h3video/studio/sfx.js`·`sfx.css`(공용)이고, 숏폼은 `shortform/src/main.js`의 `mountSfx`, 영상 편집실은 `src/h3video/studio/editor.js`의 자막·소리 탭이 부른다.
+  - `at`은 소리가 가장 크게 닿는 순간이고 `catalog.json`의 `sync`만큼 앞에서 재생을 시작한다. 이 계산은 `shortform/src/core/plan.js`, `shortform/shorts/plan.py`, `src/h3video/studio.py`에 있으니 고칠 때 셋을 함께 고친다.
+  - 소리를 바꿀 때는 `python3 shortform/scripts/build-sfx.py <sfx-kit 폴더> <uisfx 패키지 폴더>`로 다시 만든다. 소리 이름(`id`)은 저장한 작업에 남으므로 없애거나 바꾸지 않는다.
+  - 검사: `cd shortform && npm test && npm run build && node tests/e2e/sfx.mjs`, 저장소 루트에서 `python3 -m unittest tests.test_video_studio`, `npm run build && node tests/e2e/sfx_editor.mjs`.
+
 <!-- local-model:begin -->
 ## 로컬 모델에 맡겨 볼 일
 

@@ -1,7 +1,10 @@
 // 작업 명세(JSON) 검증·정규화. shorts/spec.py 와 같은 규칙을 쓴다(테스트가 둘을 맞대어 본다).
 import schema from '../../schema/job.schema.json' with { type: 'json' };
+import catalog from '../../../src/h3video/studio/sfx/catalog.json' with { type: 'json' };
 
 export { schema };
+export const SFX = new Map(catalog.sounds.map((s) => [s.id, s]));
+export const SFX_VOLUME = 0.6;
 
 export const DEFAULTS = {
   version: 1,
@@ -256,6 +259,9 @@ export function checkSpec(spec) {
       errors.push(`captions[${i}]: end(${c.end})는 start(${c.start})보다 커야 합니다`);
     }
   });
+  (spec.sfx || []).forEach((x, i) => {
+    if (!SFX.has(x.sound)) errors.push(`sfx[${i}]: '${x.sound}' 효과음이 없습니다. 효과음 칸에서 고르세요`);
+  });
   if (usesAi && !errors.length) {
     aiScenes(spec).forEach((sc, i) => {
       const videos = sc.sources.filter((m) => !isImagePath(m.path)).length;
@@ -302,6 +308,7 @@ export function normalizeSpec(spec) {
   s.ref_server = spec.ref_server || null;
   s.model = spec.model || null;
   s.captions = (spec.captions || []).map((c) => (typeof c === 'string' ? { text: c } : { ...c }));
+  s.sfx = (spec.sfx || []).map((x) => ({ sound: x.sound, at: x.at, volume: x.volume ?? SFX_VOLUME }));
   s.template = spec.template || (s.base ? 'cutaway' : 'montage');
   s.usesAi = !!(s.prompt || s.scenes);
   return s;

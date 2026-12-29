@@ -28,6 +28,9 @@ from .recovery import edit_job
 from .story import narration_line
 from . import storyrun as SR
 
+SFX_DIR = Path(__file__).parent / 'studio' / 'sfx'
+SFX = {s['id']: s for s in json.loads((SFX_DIR / 'catalog.json').read_text(encoding='utf-8'))['sounds']}
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_COLOR = dict(brightness=0, contrast=1, saturation=1, gamma=1, sharpen=0, denoise=0)
 RATIOS = {'16:9': (16, 9), '9:16': (9, 16), '1:1': (1, 1)}
@@ -167,7 +170,7 @@ class VideoStudio:
         present = os.path.exists
         return dict(ffmpeg=bool(shutil.which('ffmpeg')), transcription=present(home / 'whisper-small/model.bin'),
                     aiUpscale=present(upscale / 'realesrgan-ncnn-vulkan'),
-                    regionEdit=True, referenceAnalysis=bool(downloader()), referenceOCR=bool(shutil.which('tesseract')),
+                    regionEdit=True, sfx=True, referenceAnalysis=bool(downloader()), referenceOCR=bool(shutil.which('tesseract')),
                     referenceVisionConfigured=bool(os.environ.get('H3_REFERENCE_VISION_BASE_URL') and os.environ.get('H3_REFERENCE_VISION_MODEL')),
                     qwenImage=dict(endpoint=os.environ.get('QWEN_IMAGE_BASE_URL', 'http://127.0.0.1:8091'),
                                    model=os.environ.get('QWEN_IMAGE_MODEL', 'Qwen/Qwen-Image-2.1')),
@@ -438,6 +441,17 @@ class VideoStudio:
                 p['audio'][key] = number(body.get('audio', {}).get(key, p['audio'][key]), 0, 2, '소리 크기')
             for key in ('duck', 'normalize'):
                 p['audio'][key] = bool(body.get('audio', {}).get(key, p['audio'][key]))
+            if 'sfx' in body.get('audio', {}):
+                rows = body['audio']['sfx'] or []
+                if not isinstance(rows, list) or len(rows) > 60:
+                    raise H3Error('효과음은 60개까지 넣을 수 있습니다.')
+                sfx = []
+                for item in rows:
+                    if not isinstance(item, dict) or item.get('sound') not in SFX:
+                        raise H3Error('효과음 이름을 확인하세요.')
+                    sfx.append(dict(sound=item['sound'], at=number(item.get('at'), 0, 600, '효과음 시각'),
+                                    volume=number(item.get('volume', .6), 0, 1, '효과음 크기')))
+                p['audio']['sfx'] = sorted(sfx, key=lambda item: item['at'])
             for key in ('narration', 'music'):
                 if body.get('audio', {}).get(key) is None and key in body.get('audio', {}):
                     p['audio'].pop(key, None)
@@ -766,6 +780,17 @@ class VideoStudio:
             graph.append(f'[{narration_label}]asplit=2[voice_mix][voice_side]')
             graph.append('[music][voice_side]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=350[music_duck]')
             labels = ['voice_mix' if label == narration_label else 'music_duck' if label == 'music' else label for label in labels]
+        # 효과음의 at 은 소리가 가장 세게 닿는 순간이다. 그만큼 앞에서 틀기 시작한다.
+        for index, item in enumerate(audio.get('sfx') or []):
+            sound = SFX.get(item['sound'])
+            if not sound or item['at'] >= total or not item['volume']:
+                continue
+            start = item['at'] - sound['sync']
+            inputs += ['-i', SFX_DIR / f"{sound['id']}.mp3"]
+            graph.append(f"[{input_index}:a]atrim=start={max(0, -start):.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+                         f"volume={item['volume']},adelay=delays={round(max(0, start) * 1000)}:all=1,apad,atrim=duration={total}[sfx{index}]")
+            labels.append(f'sfx{index}')
+            input_index += 1
         graph.append(''.join(f'[{label}]' for label in labels) + f'amix=inputs={len(labels)}:normalize=0:duration=longest' +
                      (',dynaudnorm=f=250:g=7:p=0.9:m=5,alimiter=limit=0.95' if audio['normalize'] else '') + '[a]')
         w, h = self.dimensions(ratio, short_edge)

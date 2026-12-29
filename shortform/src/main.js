@@ -1,10 +1,12 @@
 import {mountCaptionStyle} from './app/caption-style.js';
+import { mountSfx } from '../../src/h3video/studio/sfx.js';
+import '../../src/h3video/studio/sfx.css';
 import {safeInsets,exportStill} from './render/still-export.js';
 import {exportCover,COVER_SIZES} from './render/cover-export.js';
 import './style.css';
 import {mountPromptLibrary,draftProject} from '../../src/h3video/studio/prompt-library.js';
 import {listProjects,saveDraft,saveScene,saveOutput,loadProject,restorePrevious} from './app/recovery.js';
-import { checkSpec, normalizeSpec, composeInputs, baseName, aiScenes, schema } from './core/spec.js';
+import { checkSpec, normalizeSpec, composeInputs, baseName, aiScenes, schema, SFX, SFX_VOLUME } from './core/spec.js';
 import { planTimeline, describePlan, TEMPLATE_KO } from './core/plan.js';
 import { plan as claudePlan } from './core/claude.js';
 import { isOpenAIModel, OPENAI_MODELS } from './core/openai-client.js';
@@ -55,6 +57,20 @@ const LS = {
 };
 
 let captionControls = {refresh(){}};
+let sfxControls = { refresh() {} };
+let keepScrub = false;
+const sfxUrl = (id) => new URL(`sfx/${id}.mp3`, document.baseURI).href;
+const sfxFiles = new Map(); // 효과음 id → File
+async function loadSfx(spec) {
+  await Promise.all(
+    [...new Set((spec.sfx || []).map((x) => x.sound))].map(async (id) => {
+      if (sfxFiles.has(id)) return;
+      const r = await fetch(sfxUrl(id)).catch(() => null);
+      if (!r || !r.ok) throw new Error(`‘${SFX.get(id).name}’ 효과음을 불러오지 못했습니다. 연결을 확인하고 다시 해 보세요`);
+      sfxFiles.set(id, new File([await r.arrayBuffer()], `${id}.mp3`, { type: 'audio/mpeg' }));
+    }),
+  );
+}
 const uploadPanel = initUploadPanel();
 const state = {
   jsonText: '',
@@ -441,6 +457,7 @@ async function analyze() {
     return;
   }
   captionControls.refresh(raw.caption_style);
+  sfxControls.refresh();
   syncSettings(raw);
   if (!el.coverTitle.value && document.activeElement !== el.coverTitle && typeof raw.title === 'string') el.coverTitle.value = raw.title;
   const eff = effectiveSpec(raw);
@@ -501,6 +518,7 @@ async function prepareCompose(base, genFiles, my) {
       bgm: bgmFile ? { path: inputs.bgm, info: await info(bgmFile) } : null,
     };
     if (probed.base && !probed.base.info.width) throw new Error(`${baseFile.name}: 영상 트랙이 없습니다`);
+    await loadSfx(base.spec);
     if (probed.bgm && !probed.bgm.info.hasAudio) throw new Error(`${bgmFile.name}: 소리 트랙이 없습니다`);
   } catch (e) {
     if (my != null && my !== seq) return null;
@@ -517,7 +535,7 @@ async function prepareCompose(base, genFiles, my) {
   }
   const segs = prepareSegments(plan);
   const fileOfSeg = (s) => (s.kind === 'base' ? baseFile : clipFiles[s.index]);
-  const fileOfAudio = (a) => (a.kind === 'base' ? baseFile : a.kind === 'bgm' ? bgmFile : clipFiles[a.index]);
+  const fileOfAudio = (a) => (a.kind === 'base' ? baseFile : a.kind === 'bgm' ? bgmFile : a.kind === 'sfx' ? sfxFiles.get(a.sound) : clipFiles[a.index]);
   const job = { ...base, plan, segs, fileOfSeg, fileOfAudio };
   state.job = job;
   state.mixed = null;
@@ -538,7 +556,9 @@ async function prepareCompose(base, genFiles, my) {
   el.scrub.disabled = false;
   el.playBtn.disabled = false;
   setReady(!state.busy && engine && engine.kind !== 'none');
-  const k0 = Math.round(Math.min(1, plan.duration / 3) * plan.fps);
+  // 효과음만 바꿨으면 보던 장면에 그대로 있는다.
+  const k0 = keepScrub ? scrubFrame() : Math.round(Math.min(1, plan.duration / 3) * plan.fps);
+  keepScrub = false;
   el.scrub.value = String(Math.round((k0 / frameCount(plan)) * 1000));
   showStill(k0);
   return job;
@@ -1574,6 +1594,19 @@ el.coverSize.value=COVER_SIZES[LS.get('shorts.coverSize')]?LS.get('shorts.coverS
 captionControls = mountCaptionStyle(document.querySelector('.frame-tools'), {
   getSpec:parseJsonText, busy:()=>state.busy||Boolean(state.playing),
   apply:async config=>{ if (writeFields({caption_style:config}, {quiet:true})) { await analyze(); await saveCurrent(); } }
+});
+
+sfxControls = mountSfx(el.sfxBox, {
+  sounds: [...SFX.values()],
+  url: sfxUrl,
+  items: () => (jsonObj()?.sfx || []).filter((x) => x && SFX.has(x.sound)).map((x) => ({ sound: x.sound, at: Number(x.at) || 0, volume: x.volume ?? SFX_VOLUME })),
+  commit: (sfx) => {
+    keepScrub = Boolean(state.job && state.job.plan);
+    return writeFields({ sfx: sfx.length ? sfx : undefined });
+  },
+  now: () => (state.job && state.job.plan ? scrubFrame() / state.job.plan.fps : 0),
+  length: () => state.job?.plan?.duration || 0,
+  busy: () => state.busy || Boolean(state.playing),
 });
 
 document.getElementById('openRemix').addEventListener('click',async event=>{

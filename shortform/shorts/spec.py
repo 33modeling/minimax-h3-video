@@ -8,6 +8,10 @@ from pathlib import Path
 
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schema" / "job.schema.json"
 SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+# 효과음 목록과 mp3 는 영상 편집실과 함께 쓴다(shortform/scripts/build-sfx.py 가 만든다).
+SFX_DIR = Path(__file__).resolve().parents[2] / "src" / "h3video" / "studio" / "sfx"
+SFX = {s["id"]: s for s in json.loads((SFX_DIR / "catalog.json").read_text(encoding="utf-8"))["sounds"]}
+SFX_VOLUME = 0.6
 
 DEFAULTS = {
     "version": 1, "duration": 8, "ratio": "9:16", "seed": 0, "backend": "auto", "poll": 3, "timeout": 1800, "fit": "blur",
@@ -321,6 +325,9 @@ def check_spec(spec) -> tuple[list[str], list[str]]:
     for i, c in enumerate(spec.get("captions") or []):
         if isinstance(c, dict) and c.get("start") is not None and c.get("end") is not None and c["end"] <= c["start"]:
             errors.append(f"captions[{i}]: end({_num(c['end'])})는 start({_num(c['start'])})보다 커야 합니다")
+    for i, x in enumerate(spec.get("sfx") or []):
+        if x["sound"] not in SFX:
+            errors.append(f"sfx[{i}]: '{x['sound']}' 효과음이 없습니다. 효과음 칸에서 고르세요")
     if uses_ai and not errors:
         for i, sc in enumerate(ai_scenes(spec)):
             videos = sum(1 for m in sc["sources"] if not is_image_path(m["path"]))
@@ -362,6 +369,7 @@ def normalize_spec(spec: dict) -> dict:
     for k in ("image", "bgm", "server", "ref_server", "model"):
         s[k] = spec.get(k) or None
     s["captions"] = [{"text": c} if isinstance(c, str) else dict(c) for c in (spec.get("captions") or [])]
+    s["sfx"] = [{"sound": x["sound"], "at": x["at"], "volume": SFX_VOLUME if x.get("volume") is None else x["volume"]} for x in (spec.get("sfx") or [])]
     s["template"] = spec.get("template") or ("cutaway" if s["base"] else "montage")
     s["usesAi"] = bool(s["prompt"] or s["scenes"])
     return s

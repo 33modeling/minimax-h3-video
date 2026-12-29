@@ -209,6 +209,23 @@ class VideoEditingTest(unittest.TestCase):
         self.assertAlmostEqual(restored['fps'],4)
         self.assertEqual(original_bytes,self.studio.file(p['id'],p['clips'][0]['variants'][0]['file']).read_bytes())
 
+    def test_sound_effects_land_on_their_time_and_reject_unknown_names(self):
+        import struct
+        p=self.create(2)
+        with self.assertRaises(H3Error):self.studio.update(p['id'],{'audio':{'sfx':[{'sound':'../music','at':0}]}})
+        p=self.studio.update(p['id'],{'audio':{'originalGain':0,'normalize':False,'sfx':[
+            {'sound':'tone-ding-high','at':50},{'sound':'impact-heavy-hard','at':1.2,'volume':1}]}})
+        self.assertEqual([x['sound'] for x in p['audio']['sfx']],['impact-heavy-hard','tone-ding-high'])
+        p=self.studio.update(p['id'],{'audio':{'originalGain':0}})
+        self.assertEqual(len(p['audio']['sfx']),2)
+        self.studio.start(p['id'],'preview',{})
+        p=self.wait(p['id'])
+        file=self.studio.file(p['id'],p['outputs'][-1]['file'])
+        raw=subprocess.run(['ffmpeg','-loglevel','error','-i',str(file),'-ac','1','-ar','8000','-f','f32le','-'],capture_output=True,check=True).stdout
+        pcm=[abs(x) for x in struct.unpack(f'<{len(raw)//4}f',raw)]
+        self.assertGreater(max(pcm),.2)
+        self.assertAlmostEqual(pcm.index(max(pcm))/8000,1.2,delta=.08)
+
     def test_actual_speech_recognition_and_caption_sidecars(self):
         fixture=Path(os.environ.get('H3_ASR_FIXTURE',Path.home()/'.local/share/h3video/studio/jfk.flac'))
         if not self.studio.capabilities()['transcription'] or not fixture.exists():self.skipTest('Install CPU speech tools and the official Whisper speech fixture')

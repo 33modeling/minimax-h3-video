@@ -1,6 +1,8 @@
 // 타임라인·배치 계획. 순수 함수만 둔다. shorts/plan.py 가 같은 계산을 한 줄씩 따라 한다
 // (tests/unit/parity.test.mjs 가 두 결과를 비교). 숫자 연산 순서를 바꾸면 둘 다 바꿀 것.
 
+import { SFX } from './spec.js';
+
 export const FPS = 30; // 기본 출력 fps (spec.fps 로 바꿈)
 // 출력 품질: CLI 는 x264 crf, 웹은 픽셀·프레임당 비트(bpp)로 비트레이트를 정한다.
 export const QUALITY = { low: { crf: 28, bpp: 0.05 }, medium: { crf: 23, bpp: 0.08 }, high: { crf: 18, bpp: 0.13 } };
@@ -296,6 +298,16 @@ export function planTimeline(spec, inputs) {
   if (inputs.bgm && spec.bgm_volume > 0) {
     audio.push({ kind: 'bgm', index: 0, t0: 0, t1: T, src: 0, gain: spec.bgm_volume, loop: true });
   }
+  // 효과음의 at 은 소리가 가장 세게 닿는 순간이다. 그만큼 앞에서 틀기 시작한다.
+  (spec.sfx || []).forEach((x, i) => {
+    const s = SFX.get(x.sound);
+    const start = r3(x.at - s.sync);
+    const src = r3(Math.max(0, -start));
+    const t0 = r3(Math.max(0, start));
+    const t1 = r3(Math.min(T, t0 + s.duration - src));
+    if (x.at >= T || t1 <= t0) warnings.push(`sfx[${i}]: ‘${s.name}’ 효과음의 시각이 영상보다 뒤라 넣지 않습니다`);
+    else if (x.volume > 0) audio.push({ kind: 'sfx', index: i, sound: x.sound, t0, t1, src, gain: x.volume, loop: false });
+  });
   const style = textStyle(W, H, template);
   style.caption = captionStyle(style.caption, W, H, spec.caption_style);
   const captions = timeCaptions(spec.captions || [], T).map((c) => ({ ...c, lines: layoutCaption(c.text, W, style.caption) }));

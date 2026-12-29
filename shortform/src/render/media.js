@@ -216,7 +216,9 @@ export async function mixAudio(plan, fileOfAudio, onNote = () => {}) {
     const span = a.t1 - a.t0;
     let buf;
     try {
-      if (a.loop) {
+      if (a.kind === 'sfx') {
+        buf = await decodeWithWebAudio(file, a.src, span);
+      } else if (a.loop) {
         const m = await openMedia(file);
         buf = await decodeRange(file, 0, Math.min(m.info.duration || span, span));
       } else {

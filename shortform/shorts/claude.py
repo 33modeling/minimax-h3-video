@@ -22,7 +22,7 @@ from . import spec as S
 DEFAULT_MODEL = "claude-opus-5-5"
 API_VERSION = "2023-06-01"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-RUNTIME_FIELDS = ("$schema", "server", "ref_server", "backend", "poll", "timeout", "output", "model")
+RUNTIME_FIELDS = ("$schema", "server", "ref_server", "backend", "poll", "timeout", "output", "model", "sfx")
 UNSUPPORTED = ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems", "pattern", "title", "$id", "$schema",
                "x-pattern", "x-presets",
                "x-hint", "description")
