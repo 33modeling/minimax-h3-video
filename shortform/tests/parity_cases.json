@@ -275,6 +275,17 @@
           }
         ]
       }
+    },
+    {
+      "name": "transition",
+      "spec": {
+        "sources": [
+          "land.mp4",
+          "port.mp4"
+        ],
+        "transition": "cube",
+        "transition_seconds": 0.8
+      }
     }
   ]
 }

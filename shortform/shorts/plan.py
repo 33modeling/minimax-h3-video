@@ -310,7 +310,8 @@ def plan_timeline(spec: dict, inputs: dict) -> dict:
     title = layout_title(spec.get("title"), W, style["title"])
     fps = spec.get("fps") or FPS
     quality = quality_for(spec.get("quality"), W, H, fps)
-    return {"width": W, "height": H, "fps": fps, "duration": T, "template": template, "segments": segments, "audio": audio,
+    transition = {"type": spec["transition"], "seconds": spec["transition_seconds"]} if spec.get("transition", "cut") != "cut" else None
+    return {"width": W, "height": H, "fps": fps, "duration": T, "template": template, "transition": transition, "segments": segments, "audio": audio,
             "captions": captions, "title": title, "style": style, "quality": quality, "warnings": warnings}
 
 

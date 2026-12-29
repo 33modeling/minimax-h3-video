@@ -190,6 +190,8 @@ SSH 터널 예: `ssh -N -L 30010:127.0.0.1:30010 -L 30011:127.0.0.1:30011 user@c
 | `title` | 상단 훅 문구 | — |
 | `captions` | 자막, 한 줄에 한 장면. 시간 자동 배분(글자 수 비례), `{"text","start","end"}` 로 직접 지정 | — |
 | `bgm` `bgm_volume` `original_volume` | 배경음과 볼륨(0~1) | —, 0.25, 1 |
+| `transition` | 장면 전환: `cut`(바로 이어 붙이기), `fade`, `fade-black`, `wipe`, `slide`, `whip`, `zoom`, `circle`, `clock`, `cube`, `door`, `tear`, `glitch`. 웹 화면에서 만들 때만 그려지고 명령줄은 알림을 내고 바로 잇는다 | cut |
+| `transition_seconds` | 전환 길이(초) 0.1~2. 컷 앞뒤로 반씩 쓰고 영상 길이는 바뀌지 않는다 | 0.6 |
 | `sfx` | 효과음 목록. `[{"sound": "whoosh-fast-soft", "at": 1.5, "volume": 0.6}]` 꼴이고 `at`은 소리가 가장 크게 닿는 시각(초). 이름은 `src/h3video/studio/sfx/catalog.json`에 있다 | — |
 | `output` | 출력 파일 | short.mp4 |
 

@@ -60,6 +60,13 @@ npm run test:hyperframes     # PYTHONPATH=src python3 -m unittest discover -s te
   - 소리를 바꿀 때는 `python3 shortform/scripts/build-sfx.py <sfx-kit 폴더> <uisfx 패키지 폴더>`로 다시 만든다. 소리 이름(`id`)은 저장한 작업에 남으므로 없애거나 바꾸지 않는다.
   - 검사: `cd shortform && npm test && npm run build && node tests/e2e/sfx.mjs`, 저장소 루트에서 `python3 -m unittest tests.test_video_studio`, `npm run build && node tests/e2e/sfx_editor.mjs`.
 
+- 장면 전환 12개: GL Transitions(https://github.com/gl-transitions/gl-transitions, 커밋 `938f483`, MIT). `/shorts/`의 모양·화질 > 장면 전환이 쓴다. 고지는 `shortform/THIRD_PARTY_NOTICES.md`와 앱에 함께 올라가는 `shortform/public/gl-transitions-license.txt`에 있다.
+  - 효과를 더하거나 값을 바꿀 때는 `shortform/scripts/build-transitions.mjs`의 `PICK`을 고치고 `node scripts/build-transitions.mjs <gl-transitions 폴더>`로 `src/render/transitions-data.js`를 다시 만든다. 이 스크립트는 MIT 표기가 없는 효과에서 멈춘다(원본에는 BSD 효과도 있다). 이름(`id`)은 `schema/job.schema.json`의 `transition` 목록과 같아야 하고, 저장한 작업에 남으므로 바꾸지 않는다.
+  - 전환 자리는 `src/render/draw.js`의 `findJoins`가 정한다. 컷을 가운데 두고 앞뒤로 반씩 쓰며, 잘라 낸 부분이 나오지 않게 멈춘 화면을 겹친다. 영상 길이와 소리·자막 시각은 바꾸지 않는다.
+  - WebGL이 없으면 겹치기로 그린다. 실시간 녹화(WebCodecs가 없는 브라우저)와 명령줄 렌더에는 전환이 들어가지 않는다.
+  - `/video-maker/`의 장면 전환은 이것과 따로이며 `src/h3video/studio.py`가 ffmpeg `xfade`로 그린다.
+  - 검사: `cd shortform && npm test && npm run build && node tests/e2e/transitions.mjs`(저장한 영상에서 프레임을 뽑아 본다).
+
 <!-- local-model:begin -->
 ## 로컬 모델에 맡겨 볼 일
 

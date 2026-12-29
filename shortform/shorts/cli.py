@@ -373,6 +373,9 @@ def compose_from_spec(spec: dict, generated: list[str], output: str, out: Out, d
     plan = P.plan_timeline(norm, inputs)
     for w in plan["warnings"]:
         out.event("warning", f"주의: {w}", warning=w)
+    if plan["transition"]:
+        w = "장면 전환 효과는 웹 화면에서 만들 때만 들어갑니다. 여기서는 장면을 바로 잇습니다"
+        out.event("warning", f"주의: {w}", warning=w)
     out.stage("합성", P.describe_plan(plan))
     out.event("plan", "", plan=P.describe_plan(plan), duration=plan["duration"], width=plan["width"], height=plan["height"],
               template=plan["template"], fps=plan["fps"])

@@ -11,6 +11,7 @@ CLI(`shorts/`)는 파이썬 표준 라이브러리만 쓰고, 영상 합성에�
 | sfx-kit | 커밋 92780e7 | CC0-1.0 | 효과음 mp3 | https://github.com/wyzowl/sfx-kit |
 | uisfx (arcade 묶음의 소리) | 0.4.0 | 소리 CC0-1.0, 코드 MIT(코드는 쓰지 않음) | 효과음 mp3 | https://www.npmjs.com/package/uisfx |
 | FableCut 소리 구간 계산(`silence.js`·`ducking.js` 일부) | 76a514d | MIT | 숏츠 편집실의 말 없는 구간 빼기(`src/remix/quiet.js`) | https://github.com/ronak-create/FableCut |
+| GL Transitions 효과 12개 | 938f483 | MIT(효과 파일마다 표기 확인) | 숏폼의 장면 전환(`src/render/transitions-data.js`). 만든 사람: gre, Gaëtan Renaudeau, rectalogic, Fernando Kuteken, Gunnar Roth | https://github.com/gl-transitions/gl-transitions |
 
 ## 고지 사항
 
@@ -47,4 +48,34 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## GL Transitions 라이선스 전문
+
+```text
+MIT License
+
+Copyright (c) 2017-present gl-transitions contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Note: Individual transitions in the transitions/ directory may have their own
+license specified in their file header comments. When no license is specified,
+the transition is covered by this MIT license.
 ```

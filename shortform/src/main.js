@@ -19,6 +19,7 @@ import { Tour, tourSeen, setupTips, hintDismissed, dismissHint } from './app/tou
 import { isJsonFile, isZipFile, isMediaFile, zipToFiles, pickJson, sortDropped } from './app/drop.js';
 import { checkDecodable, StillFrames, SequentialFrames, mixAudio } from './render/media.js';
 import { prepareSegments, drawFrame, frameCount } from './render/draw.js';
+import { TRANSITIONS } from './render/transitions.js';
 import { pickEngine, exportVideo, Cancelled } from './render/export.js';
 import { initUploadPanel } from './app/upload-panel.js';
 import { generateScene, checkConnection, DEFAULT_H3VIDEO, DEFAULT_FL2VA, DEFAULT_REF2VA, H3_SHORT_EDGE } from './ai/generate.js';
@@ -59,6 +60,7 @@ const LS = {
 let captionControls = {refresh(){}};
 let sfxControls = { refresh() {} };
 let keepScrub = false;
+let showJoin = false;
 const sfxUrl = (id) => new URL(`sfx/${id}.mp3`, document.baseURI).href;
 const sfxFiles = new Map(); // 효과음 id → File
 async function loadSfx(spec) {
@@ -282,6 +284,9 @@ function syncSettings(obj) {
   }
   ensureOption(el.setFps, String(obj.fps || 30), `${obj.fps || 30}fps`);
   el.setQuality.value = obj.quality || 'medium';
+  el.setTransition.value = obj.transition || 'cut';
+  el.transitionLength.hidden = el.setTransition.value === 'cut';
+  ensureOption(el.setTransitionSeconds, String(obj.transition_seconds || 0.6), `${obj.transition_seconds || 0.6}초`);
   if (obj.backend === 'sglang') {
     conn.mode = 'sglang';
     if (obj.server) conn.fl2va = obj.server;
@@ -557,8 +562,11 @@ async function prepareCompose(base, genFiles, my) {
   el.playBtn.disabled = false;
   setReady(!state.busy && engine && engine.kind !== 'none');
   // 효과음만 바꿨으면 보던 장면에 그대로 있는다.
-  const k0 = keepScrub ? scrubFrame() : Math.round(Math.min(1, plan.duration / 3) * plan.fps);
+  const { joins } = segs;
+  el.transitionNote.textContent = !plan.transition ? '' : joins.length ? `장면이 바뀌는 ${joins.length}곳에 넣어요. 영상 길이는 그대로예요.` : '장면이 바뀌는 곳이 없어 넣지 않아요. 클립을 두 개 이상 넣어 주세요.';
+  const k0 = showJoin && joins.length ? Math.floor((joins[0].k0 + joins[0].k1) / 2) : keepScrub ? scrubFrame() : Math.round(Math.min(1, plan.duration / 3) * plan.fps);
   keepScrub = false;
+  showJoin = false;
   el.scrub.value = String(Math.round((k0 / frameCount(plan)) * 1000));
   showStill(k0);
   return job;
@@ -1220,6 +1228,14 @@ document.querySelectorAll('input[name=tpl]').forEach((r) =>
 el.setFit.addEventListener('change', () => writeFields({ fit: el.setFit.value }));
 el.setFps.addEventListener('change', () => writeFields({ fps: Number(el.setFps.value) }));
 el.setQuality.addEventListener('change', () => writeFields({ quality: el.setQuality.value }));
+// 전환을 고르면 미리보기를 첫 전환의 한가운데로 옮겨 바로 보인다.
+el.setTransition.append(...TRANSITIONS.map((x) => new Option(x.name, x.id)));
+for (const s of [el.setTransition, el.setTransitionSeconds])
+  s.addEventListener('change', () => {
+    const type = el.setTransition.value;
+    showJoin = type !== 'cut';
+    writeFields(type === 'cut' ? { transition: undefined, transition_seconds: undefined } : { transition: type, transition_seconds: Number(el.setTransitionSeconds.value) });
+  });
 el.setResolution.addEventListener('change', () => {
   if (el.setResolution.value === 'custom') {
     el.setResolutionCustom.hidden = false;

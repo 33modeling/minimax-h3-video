@@ -314,7 +314,9 @@ export function planTimeline(spec, inputs) {
   const title = layoutTitle(spec.title, W, style.title);
   const fps = spec.fps || FPS;
   const quality = qualityFor(spec.quality, W, H, fps);
-  return { width: W, height: H, fps, duration: T, template, segments, audio, captions, title, style, quality, warnings };
+  // 겹쳐 넘기는 그림은 웹(src/render/draw.js)이 그린다. 길이와 소리·자막 시각은 바꾸지 않는다.
+  const transition = spec.transition && spec.transition !== 'cut' ? { type: spec.transition, seconds: spec.transition_seconds } : null;
+  return { width: W, height: H, fps, duration: T, template, transition, segments, audio, captions, title, style, quality, warnings };
 }
 
 // 사람이 읽는 한 줄 요약(웹 화면과 CLI --dry-run 이 같은 문장을 쓴다)

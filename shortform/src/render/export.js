@@ -64,7 +64,7 @@ export async function pickEngine(width, height, force) {
       container: mime.startsWith('video/mp4') ? 'mp4' : 'webm',
       mime,
       label: `${mime.startsWith('video/mp4') ? 'MP4' : 'WebM'} · 실시간 녹화(MediaRecorder)`,
-      note: '이 브라우저는 WebCodecs가 없어 실시간 녹화(MediaRecorder)로 만듭니다. 영상 길이만큼 시간이 걸리고, 그동안 이 탭을 앞에 두세요.',
+      note: '이 브라우저는 WebCodecs가 없어 실시간 녹화(MediaRecorder)로 만듭니다. 영상 길이만큼 시간이 걸리고, 그동안 이 탭을 앞에 두세요. 장면 전환 효과는 빠지고 바로 이어집니다.',
     };
   }
   return { kind: 'none', label: '지원 안 됨', note: '이 브라우저는 영상 인코딩(WebCodecs·MediaRecorder)을 지원하지 않습니다. 최신 크롬·엣지·파이어폭스에서 열어 주세요.' };
@@ -159,7 +159,8 @@ async function exportRecorder({ plan, fileOf, mixed, engine, signal, onProgress,
   canvas.height = H;
   const ctx = canvas.getContext('2d', { alpha: false });
   const scratch = document.createElement('canvas');
-  const segs = prepareSegments(plan);
+  // 같은 파일의 두 구간을 한 <video> 로 재생하므로 앞뒤 화면이 함께 필요한 장면 전환은 넣지 못한다.
+  const segs = prepareSegments(plan, { joins: false });
   const N = frameCount(plan);
   const videos = new Map(); // `${kind}:${index}` → video 요소
   const urls = [];

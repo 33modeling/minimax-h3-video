@@ -164,7 +164,19 @@
               <option value="high">높음</option>
             </select>
           </label>
+          <label>장면 전환
+            <select id="setTransition"><option value="cut">바로 이어 붙이기</option></select>
+          </label>
+          <label id="transitionLength" hidden>전환 길이
+            <select id="setTransitionSeconds">
+              <option value="0.3">0.3초</option>
+              <option value="0.6">0.6초</option>
+              <option value="1">1초</option>
+              <option value="1.5">1.5초</option>
+            </select>
+          </label>
         </div>
+        <p class="hint" id="transitionNote" aria-live="polite"></p>
         <p class="hint">기본은 720×1280·30fps예요. 컴퓨터가 느리면 해상도를 올리지 마세요(1080 이상은 오래 걸려요).</p>
       </section>
 
@@ -360,7 +372,7 @@
       <li><b>zip이 안 열림</b> — 암호가 걸렸거나 아주 큰(4GB 넘는) zip은 못 열어요. 풀어서 파일들을 넣으세요.</li>
     </ul>
   </dialog>
-  <footer class="foot">MP4 인코딩: mediabunny(MPL-2.0) · WebCodecs. 효과음: sfx-kit·uisfx(CC0). 라이선스는 저장소의 THIRD_PARTY_NOTICES.md에 있습니다.</footer>
+  <footer class="foot">MP4 인코딩: mediabunny(MPL-2.0) · WebCodecs. 효과음: sfx-kit·uisfx(CC0). 장면 전환: <a href="./gl-transitions-license.txt" target="_blank">GL Transitions(MIT)</a>. 라이선스는 저장소의 THIRD_PARTY_NOTICES.md에 있습니다.</footer>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

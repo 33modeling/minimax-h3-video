@@ -19,6 +19,8 @@ export const DEFAULTS = {
   fps: 30,
   quality: 'medium',
   max_duration: 0,
+  transition: 'cut',
+  transition_seconds: 0.6,
   title: '',
   bgm_volume: 0.25,
   original_volume: 1,

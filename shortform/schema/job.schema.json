@@ -151,6 +151,31 @@
         "blur"
       ]
     },
+    "transition": {
+      "title": "장면 전환",
+      "type": "string",
+      "enum": [
+        "cut",
+        "fade",
+        "fade-black",
+        "wipe",
+        "slide",
+        "whip",
+        "zoom",
+        "circle",
+        "clock",
+        "cube",
+        "door",
+        "tear",
+        "glitch"
+      ]
+    },
+    "transition_seconds": {
+      "title": "전환 길이(초)",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 2
+    },
     "resolution": {
       "title": "출력 해상도",
       "type": "string",
