@@ -301,7 +301,7 @@ details.ai-box{margin-top:14px;border-top:1px solid var(--line);padding-top:10px
 </div></div>
 
 <section id="videoTaskHub" class="hf-hub" aria-label="영상 기능별 시작"></section>
-<section class="video-start"><div><p>VIDEO STUDIO</p><h2>영상 작업실</h2><span>장면 생성부터 보정, 자막과 최종 영상까지.</span></div><div class="video-start-actions"><button class="btn main" id="openRemix" type="button">숏츠 편집실</button><button class="btn main" id="openVideoStudio" type="button" disabled>영상 편집실 열기</button><button class="btn main" id="openMotionStudio" type="button" disabled>모션 · 타임라인 편집</button></div></section>
+<section class="video-start"><div><p>VIDEO STUDIO</p><h2>영상 작업실</h2><span>장면 생성부터 보정, 자막과 최종 영상까지.</span></div><div class="video-start-actions"><button class="btn main" id="media-convert" type="button" aria-haspopup="dialog">파일 형식 변환</button><button class="btn main" id="openRemix" type="button">숏츠 편집실</button><button class="btn main" id="openVideoStudio" type="button" disabled>영상 편집실 열기</button><button class="btn main" id="openMotionStudio" type="button" disabled>모션 · 타임라인 편집</button></div></section>
 <div class="banners" id="banners"></div>
 <section id="videoWorkbench" class="vw" hidden aria-label="영상 편집실"></section>
 <main class="layout">
@@ -1715,6 +1715,15 @@ async function launchRemix(item, board=currentBoard){
   }catch(error){toast('숏츠 편집실을 열지 못했습니다. '+error.message);}
 }
 document.getElementById('openRemix').addEventListener('click',()=>launchRemix());
+async function launchConverter(){
+  try {
+    const {openConverter}=await import('./studio/remix-bundle.js');
+    openConverter();
+  }catch{toast('파일 변환기를 열지 못했습니다. 페이지를 새로 고쳐 주세요.');}
+}
+document.getElementById('media-convert').addEventListener('click',launchConverter);
+if(location.hash==='#media-convert')launchConverter();
+window.addEventListener('hashchange',()=>{if(location.hash==='#media-convert')launchConverter();});
 const promptHost=document.createElement('div');promptHost.id='promptLibrary';document.querySelector('main.layout')?.before(promptHost);
 const promptsReady=import('./studio/prompt-library.js').then(({mountPromptLibrary,draftProject,mountDirections})=>{const controls=document.createElement('div');document.getElementById('recovery-prompt').closest('label').after(controls);mountDirections(controls,document.getElementById('recovery-prompt'));return mountPromptLibrary(promptHost,{theme:'auto',applyLabel:'영상 콘티로 불러오기',onReview:draft=>launchRemix(null,draftProject(draft)),onApply:async draft=>{currentBoard=draftProject(draft);setMode('story');addFiles('json',[new File([JSON.stringify(draftProject(draft))],'prompt-storyboard.json',{type:'application/json'})]);toast('장면 초안을 불러왔습니다. 장면을 확인한 뒤 영상 만들기를 누르세요.');}});}).catch(error=>toast('템플릿을 불러오지 못했습니다: '+error.message));
 Promise.all([import('./studio/editor.js?v=performance-20261103'),import('./studio/feature-hub.js')]).then(([{mountVideoStudio},{mountFeatureHub}])=>{

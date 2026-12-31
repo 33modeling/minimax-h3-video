@@ -1,0 +1,52 @@
+dialog {
+  width: min(540px, 94vw);
+  height: auto;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+section,
+#result {
+  display: grid;
+  gap: 14px;
+  overflow: visible;
+}
+.line p {
+  flex: 1 1 145px;
+}
+a, summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mint);
+  cursor: pointer;
+}
+summary {
+  color: var(--muted);
+  font-size: 14px;
+}
+summary::before {
+  content: '＋';
+  margin-right: 5px;
+}
+details[open] > summary::before {
+  content: '−';
+}
+pre {
+  max-height: 30vh;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+audio, progress {
+  width: 100%;
+  accent-color: var(--mint);
+}
+[download] {
+  text-decoration: none;
+  justify-content: center;
+}
+.file:has(:disabled) {
+  opacity: .5;
+  cursor: default;
+}

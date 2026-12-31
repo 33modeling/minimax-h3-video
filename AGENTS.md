@@ -49,6 +49,11 @@ npm run test:hyperframes     # PYTHONPATH=src python3 -m unittest discover -s te
 
 ## 함께 묶은 오픈 소스
 
+- [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.61.3과 `@mediabunny/aac-encoder` 1.61.3(MPL-2.0)은 영상 작업실의 파일 형식 변환에 쓴다. 브라우저가 AAC를 만들 수 없을 때 쓰는 FFmpeg의 libavcodec은 LGPL-2.1 이상이다.
+  - `/video-maker/#media-convert`를 여는 단추는 `src/h3video/ui.html`, 변환과 고지는 `shortform/src/remix/studio.js`, 스타일은 같은 폴더의 `convert.css`에 있다. `shortform/build-remix.mjs`가 이 진입점과 숏츠 편집실을 `remix-bundle.js` 하나로 묶는다. `/shorts/`는 `index.js`를 직접 쓰므로 변환기는 포함하지 않는다.
+  - 변환 뒤 영상이나 소리가 빠지지 않게 `Conversion.isValid`와 `utilizedTracks`를 함께 확인한다. 버전을 바꿀 때는 화면의 원본 코드 링크와 `shortform/THIRD_PARTY_NOTICES.md`도 맞춘다.
+  - 루트에서 `npm run build && node tests/e2e/media-convert.mjs`를 실행한다. 서버 없이 Chrome과 FFmpeg로 폭 390·820·1280px에서 다섯 형식의 미리보기와 내려받은 파일의 코덱·길이, 무음 입력, 중지 후 재시도를 확인한다.
+
 - 말 없는 구간 빼기: FableCut(https://github.com/ronak-create/FableCut, 커밋 `76a514d`, MIT)의 `silence.js`·`ducking.js` 가운데 소리 크기 재기와 조용한 구간 계산만 `shortform/src/remix/quiet.js`로 옮겼다. 라이선스 전문은 `shortform/THIRD_PARTY_NOTICES.md`에 있다.
   - 화면은 `shortform/src/remix/index.js`의 `quietCard`(숏츠 편집실 > 대본 편집)이다. `/shorts/`와 `/video-maker/`가 같은 편집실을 함께 쓰므로 고치면 둘 다 다시 빌드한다.
   - 한 줄이 여러 토막으로 나뉘면 뒤 토막에 `cont`가 붙고 `core.js`의 `captions`가 자막 하나로 합친다. `cont`를 지우면 SRT에 같은 자막이 되풀이된다.

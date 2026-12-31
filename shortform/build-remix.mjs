@@ -52,7 +52,7 @@ if (!local)
       emptyOutDir: false,
       target: 'es2022',
       minify: true,
-      lib: { entry: join(root, 'src/remix/index.js'), formats: ['es'], fileName: () => 'remix-bundle.js' },
+      lib: { entry: join(root, 'src/remix/studio.js'), formats: ['es'], fileName: () => 'remix-bundle.js' },
       rolldownOptions: { output: { codeSplitting: false } },
     },
   });

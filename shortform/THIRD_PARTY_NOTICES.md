@@ -15,6 +15,10 @@ CLI(`shorts/`)는 파이썬 표준 라이브러리만 쓰고, 영상 합성에�
 
 ## 고지 사항
 
+`/video-maker/#media-convert`의 파일 형식 변환도 위의 mediabunny와 @mediabunny/aac-encoder를 쓴다.
+영상 작업실에서는 두 패키지를 숏츠 편집실과 같은 `studio/remix-bundle.js`에 묶는다.
+‘지원 범위와 오픈 소스’에 패키지 원본과 빌드 방법, MPL-2.0과 LGPL-2.1 전문이 있다.
+
 - **MPL-2.0 (mediabunny, @mediabunny/aac-encoder)**: 파일 단위 약한 카피레프트입니다. 이 저장소는 두 패키지의 파일을 고치지 않고
   npm 패키지 그대로 번들합니다. 원본 소스와 라이선스 전문은 위 저장소와 `node_modules/mediabunny/LICENSE`,
   `node_modules/@mediabunny/aac-encoder/LICENSE` 에 있습니다(https://mozilla.org/MPL/2.0/).
